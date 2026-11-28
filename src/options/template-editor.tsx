@@ -1,4 +1,4 @@
-import { Badge, Button, badgeClasses, Table, Textarea } from "@usememos/ui";
+import { Badge, Button, Table, Textarea } from "@usememos/ui";
 import { CheckIcon, LockIcon } from "lucide-react";
 import { Fragment, type ReactNode, useEffect, useRef, useState } from "react";
 import { InlineStatus } from "@/components/inline-status";
@@ -49,6 +49,9 @@ function SectionLabel({ children }: { children: ReactNode }) {
   return <div className={SECTION_LABEL_CLASS}>{children}</div>;
 }
 
+/** The mark a {{token}} carries wherever it is shown: the clipper's content color on a soft corner. */
+const TOKEN_MARK = "rounded-mu-sm bg-(--clip-highlight-wash) text-(--clip-highlight-deep)";
+
 /** The editor text with {{tokens}} wrapped for the amber wash — rendered in the overlay layer. */
 function HighlightedTemplate({ text }: { text: string }) {
   return (
@@ -57,7 +60,7 @@ function HighlightedTemplate({ text }: { text: string }) {
       {splitTemplateTokens(text).map((part, i) =>
         i % 2 === 1 ? (
           // biome-ignore lint/suspicious/noArrayIndexKey: segments are positional by construction
-          <span key={i} className="rounded-mu-sm bg-(--clip-highlight-wash) text-(--clip-highlight-deep)">
+          <span key={i} className={TOKEN_MARK}>
             {part}
           </span>
         ) : (
@@ -80,12 +83,13 @@ function TemplateInput({ value, onChange }: { value: string; onChange: (next: st
   return (
     // The wrapper paints the field's surface; the textarea stays transparent so the layer shows.
     <div className="relative rounded-mu-md bg-mu-surface">
-      <div aria-hidden className={`pointer-events-none absolute inset-0 whitespace-pre-wrap break-words ${EDITOR_TEXT}`}>
+      {/* inset-px: the layer starts inside the textarea's 1px edge, where its padding box does. */}
+      <div aria-hidden className={`pointer-events-none absolute inset-px whitespace-pre-wrap break-words ${EDITOR_TEXT}`}>
         <HighlightedTemplate text={value} />
       </div>
       <Textarea
         aria-label={t("templateAriaLabel")}
-        className={`relative field-sizing-content bg-transparent min-h-24 resize-none break-words text-transparent caret-mu-ink selection:bg-(--mu-selection) selection:text-transparent ${EDITOR_TEXT}`}
+        className={`relative field-sizing-content bg-transparent min-h-24 resize-none break-words text-transparent caret-mu-text selection:bg-(--mu-selection) selection:text-transparent ${EDITOR_TEXT}`}
         value={value}
         onChange={(event) => onChange(event.target.value)}
         spellCheck={false}
@@ -118,7 +122,7 @@ function InlineMarkdown({ text }: { text: string }) {
             <a href={url} target="_blank" rel="noreferrer" className="mu-label text-(--clip-highlight-deep) hover:underline">
               {part}
             </a>
-            {host ? <span className="mu-caption ms-1 text-mu-ink-muted">{host}</span> : null}
+            {host ? <span className="mu-caption ms-1 text-mu-text-secondary">{host}</span> : null}
           </Fragment>
         );
       })}
@@ -164,7 +168,7 @@ function MemoBody({ markdown }: { markdown: string }) {
   flushQuote(lines.length);
 
   if (!blocks.length) {
-    return <p className="mu-body text-mu-ink-muted">{t("templateEmptyPreview")}</p>;
+    return <p className="mu-body text-mu-text-secondary">{t("templateEmptyPreview")}</p>;
   }
   return <div className="space-y-2">{blocks}</div>;
 }
@@ -250,7 +254,7 @@ export function TemplateEditor({
             setSaveFailed(false);
           }}
         />
-        <p className="mu-caption mt-2 text-mu-ink-muted">{t("templateHelp")}</p>
+        <p className="mu-caption mt-2 text-mu-text-secondary">{t("templateHelp")}</p>
       </div>
 
       <div>
@@ -277,14 +281,12 @@ export function TemplateEditor({
               return (
                 <Table.Row key={name}>
                   <Table.Cell className="align-top">
-                    {/* A badge in the clipper's content color: the token reads as the mark it leaves in the template. */}
-                    <code
-                      className={`${badgeClasses()} bg-(--clip-highlight-wash) font-mu-mono text-(--clip-highlight-deep)`}
-                    >{`{{${name}}}`}</code>
+                    {/* The same mark as in the editor above: the token reads as the mark it leaves in the template. */}
+                    <code className={`text-fact inline-block px-1 ${TOKEN_MARK}`}>{`{{${name}}}`}</code>
                   </Table.Cell>
                   <Table.Cell className="align-top">
                     <span className="block">{meta.meaning}</span>
-                    <span className="block text-mu-ink-muted">{t("templateExample", meta.example ?? localizedPreviewVars[name])}</span>
+                    <span className="block text-mu-text-secondary">{t("templateExample", meta.example ?? localizedPreviewVars[name])}</span>
                   </Table.Cell>
                   <Table.Cell muted className="align-top">
                     {meta.source}
@@ -301,7 +303,7 @@ export function TemplateEditor({
         <div className="mt-2 rounded-mu-xl border bg-mu-surface p-4">
           <div className="mb-2 flex items-center gap-2">
             <UserBadge compact />
-            <span className="mu-caption text-mu-ink-muted">{t("templateJustNow")}</span>
+            <span className="mu-caption text-mu-text-secondary">{t("templateJustNow")}</span>
             <span className="flex-1" />
             <Badge tone="outline" icon={<LockIcon />}>
               {t("commonPrivate")}
@@ -318,11 +320,11 @@ export function TemplateEditor({
         <span aria-live="polite" className="mu-body">
           {saved ? (
             <span className="mu-label inline-flex items-center gap-1 text-mu-success">
-              <CheckIcon aria-hidden="true" className="mu-icon mu-s-sm" />
+              <CheckIcon aria-hidden="true" className="mu-icon-sm" />
               {t("templateSavedBrowser")}
             </span>
           ) : dirty ? (
-            <span className="text-mu-ink-muted">{t("templateUnsavedChanges")}</span>
+            <span className="text-mu-text-secondary">{t("templateUnsavedChanges")}</span>
           ) : null}
         </span>
       </div>

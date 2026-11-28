@@ -187,12 +187,12 @@ describe("App — signed-in, connected", () => {
       ["Protected", "Visible to signed-in users"],
       ["Public", "Visible to everyone"],
     ]) {
-      const option = await screen.findByRole("menuitemradio", { name: new RegExp(`${label}.*${description}`, "i") });
-      expect(option).toBeInTheDocument();
+      const option = await screen.findByRole("menuitemradio", { name: label });
+      expect(option).toHaveAccessibleDescription(description);
       expect(option.querySelector("svg")).toBeInTheDocument();
     }
 
-    await user.click(screen.getByRole("menuitemradio", { name: /Protected.*Visible to signed-in users/i }));
+    await user.click(screen.getByRole("menuitemradio", { name: "Protected" }));
     expect(screen.getByRole("button", { name: "Visibility: Protected" })).toHaveTextContent("Protected");
   });
 
@@ -275,7 +275,7 @@ describe("App — signed-in, connected", () => {
     await waitFor(() =>
       expect(browserMock.runtime.sendMessage).toHaveBeenCalledWith(expect.objectContaining({ type: "SAVE_MEMO", visibility: "PRIVATE" })),
     );
-    expect(await screen.findByRole("button", { name: "Saved to Memos" })).toBeDisabled();
+    expect(await screen.findByRole("button", { name: "Saved to Memos" })).toHaveAttribute("aria-disabled", "true");
     expect(screen.getByRole("link", { name: "Open memo" })).toHaveAttribute("href", "https://memos.example.com/memos/1");
   });
 
@@ -321,7 +321,7 @@ describe("App — signed-in, connected", () => {
     // Retry succeeds → error bar gone, save button confirms success, content was reused (no re-capture).
     wireSaveResult();
     await user.click(screen.getByRole("button", { name: /try again/i }));
-    expect(await screen.findByRole("button", { name: "Saved to Memos" })).toBeDisabled();
+    expect(await screen.findByRole("button", { name: "Saved to Memos" })).toHaveAttribute("aria-disabled", "true");
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
@@ -444,7 +444,8 @@ describe("App — Spaces", () => {
     const submenu = await screen.findByRole("menuitem", { name: /Add to space/i });
     act(() => submenu.focus());
     await user.keyboard("{ArrowRight}");
-    const repair = await screen.findByRole("menuitem", { name: /Access token rejected.*Open settings/i });
+    const repair = await screen.findByRole("menuitem", { name: "Access token rejected" });
+    expect(repair).toHaveAccessibleDescription("Open settings");
     expect(screen.queryByText("Retry")).not.toBeInTheDocument();
     act(() => repair.focus());
     await user.keyboard("{Enter}");
@@ -464,7 +465,8 @@ describe("App — Spaces", () => {
     await user.click(await screen.findByRole("button", { name: "Visibility: Private" }));
     (await screen.findByRole("menuitem", { name: /Add to space/i })).focus();
     await user.keyboard("{ArrowRight}");
-    await waitFor(() => expect(screen.getByRole("menuitem", { name: /Couldn’t load Spaces.*Retry/i })).toHaveFocus());
+    await waitFor(() => expect(screen.getByRole("menuitem", { name: "Couldn’t load Spaces" })).toHaveFocus());
+    expect(screen.getByRole("menuitem", { name: "Couldn’t load Spaces" })).toHaveAccessibleDescription("Retry");
     fail = false;
     await user.keyboard("{Enter}");
     expect(await screen.findByRole("menuitem", { name: "Team" })).toBeInTheDocument();

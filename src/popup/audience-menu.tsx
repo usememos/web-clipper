@@ -3,12 +3,17 @@ import { AstroidIcon, CheckIcon, ChevronDownIcon, EarthIcon, LockIcon, PlusIcon,
 import type { SaveErrorKind } from "@/lib/errors";
 import { t } from "@/lib/i18n";
 import type { SpaceSummary, Visibility } from "@/lib/memos-client";
-import { cn } from "@/lib/utils";
 
+/** A space's emoji, or the stand-in glyph. In a Menu row ui's `icon` slot sizes it; elsewhere `className` does. */
+function SpaceGlyph({ space, className }: { space?: SpaceSummary; className?: string }) {
+  return space?.icon?.emoji ? <span>{space.icon.emoji}</span> : <AstroidIcon className={className} />;
+}
+
+/** The same glyph boxed for the trigger, where no icon slot holds it. */
 function SpaceMark({ space }: { space?: SpaceSummary }) {
   return (
     <span aria-hidden="true" className="flex size-5 shrink-0 items-center justify-center mu-body rounded-mu-sm bg-mu-well">
-      {space?.icon?.emoji || <AstroidIcon className="mu-icon mu-s-sm text-mu-ink-muted" />}
+      <SpaceGlyph space={space} className="mu-icon-sm text-mu-text-secondary" />
     </span>
   );
 }
@@ -68,35 +73,24 @@ export function AudienceMenu({
             <>
               <SpaceMark space={selectedSpace} />
               <span className="min-w-0 truncate">{destination}</span>
-              <span aria-hidden="true" className="text-mu-ink-muted">
+              <span aria-hidden="true" className="text-mu-text-secondary">
                 ·
               </span>
             </>
           )}
-          <SelectedIcon aria-hidden="true" className="mu-icon text-mu-ink-muted" />
+          <SelectedIcon aria-hidden="true" className="mu-icon text-mu-text-secondary" />
           <span className="shrink-0">{selected.label}</span>
-          <ChevronDownIcon aria-hidden="true" className="mu-icon mu-s-sm text-mu-ink-muted" />
+          <ChevronDownIcon aria-hidden="true" className="mu-icon-sm text-mu-text-secondary" />
         </span>
       </Menu.Trigger>
-      {/* Intrinsic width: descriptions stay on one line and wrap only when the popup window is narrower. */}
-      <Menu.Popup side="top" align="start" className="w-max max-w-(--available-width)" aria-label={t("popupVisibility")}>
+      <Menu.Popup side="top" align="start" aria-label={t("popupVisibility")}>
         <Menu.RadioGroup value={visibility} onValueChange={(value) => onVisibilityChange(value as Visibility)}>
           {values.map((value) => {
             const option = options[value];
             const Icon = option.icon;
             return (
-              <Menu.RadioItem
-                key={value}
-                value={value}
-                closeOnClick
-                label={option.label}
-                icon={<Icon />}
-                className="h-auto items-start py-1 whitespace-normal [&>svg]:mt-(--mu-inset)"
-              >
-                <span className="flex min-w-0 flex-col">
-                  <span className="mu-label break-words">{option.label}</span>
-                  <span className="mu-caption text-pretty text-mu-ink-muted">{option.description}</span>
-                </span>
+              <Menu.RadioItem key={value} value={value} closeOnClick label={option.label} icon={<Icon />} description={option.description}>
+                {option.label}
               </Menu.RadioItem>
             );
           })}
@@ -105,22 +99,12 @@ export function AudienceMenu({
           <>
             <Menu.Separator />
             <Menu.SubmenuRoot>
-              <Menu.SubmenuTrigger label={destination ?? t("popupAddToSpace")}>
-                <span className="flex min-w-0 items-center gap-2">
-                  {space ? (
-                    <SpaceMark space={selectedSpace} />
-                  ) : (
-                    <span
-                      aria-hidden="true"
-                      className="flex size-5 shrink-0 items-center justify-center rounded-mu-sm border border-dashed border-mu-ink-muted/50"
-                    >
-                      <PlusIcon className="mu-icon mu-s-sm text-mu-ink-muted" />
-                    </span>
-                  )}
-                  <span className="min-w-0 flex-1 truncate text-mu-ink-muted" title={destination}>
-                    {destination ?? t("popupAddToSpace")}
-                  </span>
-                </span>
+              <Menu.SubmenuTrigger
+                label={destination ?? t("popupAddToSpace")}
+                title={destination}
+                icon={space ? <SpaceGlyph space={selectedSpace} /> : <PlusIcon />}
+              >
+                {destination ?? t("popupAddToSpace")}
               </Menu.SubmenuTrigger>
               <Menu.Popup
                 side="inline-end"
@@ -141,16 +125,16 @@ export function AudienceMenu({
                       label={name}
                       title={name}
                       aria-label={isSelected ? t("popupRemoveFromSpace", name) : name}
+                      icon={<SpaceGlyph space={item} />}
                       onClick={() => onSpaceChange(isSelected ? undefined : item.name)}
                     >
                       <span className="flex min-w-0 items-center gap-2">
-                        <SpaceMark space={item} />
                         <span className="min-w-0 flex-1 truncate">{name}</span>
                         {isSelected && (
-                          <span aria-hidden="true" className="mu-s-sm shrink-0">
-                            <CheckIcon className="mu-icon group-data-highlighted:hidden pointer-coarse:hidden" />
-                            <XIcon className="mu-icon hidden group-data-highlighted:block pointer-coarse:block" />
-                          </span>
+                          <>
+                            <CheckIcon aria-hidden="true" className="mu-icon-sm group-data-highlighted:hidden pointer-coarse:hidden" />
+                            <XIcon aria-hidden="true" className="mu-icon-sm hidden group-data-highlighted:block pointer-coarse:block" />
+                          </>
                         )}
                       </span>
                     </Menu.Item>
@@ -158,15 +142,13 @@ export function AudienceMenu({
                 })}
                 {spaces.status === "loading" && <Menu.Item disabled>{t("popupSpacesLoading")}</Menu.Item>}
                 {spaces.status === "error" && (
+                  // The fix sits under the error as the row's description, so neither is cut in the narrow submenu.
                   <Menu.Item
-                    className={tokenRejected ? "h-auto py-1" : undefined}
                     closeOnClick={tokenRejected}
+                    description={t(tokenRejected ? "commonOpenSettings" : "popupRetry")}
                     onClick={tokenRejected ? onOpenSettings : onRetry}
                   >
-                    <span className={cn("flex min-w-0 gap-2", tokenRejected ? "flex-col" : "items-center")}>
-                      <span className="flex-1 text-mu-danger">{t(tokenRejected ? "errorUnauthorizedTitle" : "popupSpacesLoadError")}</span>
-                      <span className="text-mu-ink-muted">{t(tokenRejected ? "commonOpenSettings" : "popupRetry")}</span>
-                    </span>
+                    <span className="text-mu-danger">{t(tokenRejected ? "errorUnauthorizedTitle" : "popupSpacesLoadError")}</span>
                   </Menu.Item>
                 )}
               </Menu.Popup>

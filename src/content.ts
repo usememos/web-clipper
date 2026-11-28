@@ -89,8 +89,8 @@ function showSaveToast({
   const shadow = host.attachShadow({ mode: "open" });
   const style = document.createElement("style");
   style.textContent = `${tokens}
-    .toast{display:flex;align-items:center;gap:var(--mu-space-2);padding:var(--mu-space-3) var(--mu-space-4);
-      background:var(--mu-surface);color:var(--mu-ink);border-radius:var(--mu-radius-xl);box-shadow:var(--mu-shadow-pop);
+    .toast{display:flex;align-items:center;gap:var(--mu-space-2);padding:calc(var(--mu-space-3) - 1px) calc(var(--mu-space-4) - 1px);
+      background:var(--mu-surface);color:var(--mu-text);border:1px solid var(--mu-edge);border-radius:var(--mu-radius-xl);
       font:500 13px/1.4 var(--mu-font-sans);-webkit-font-smoothing:antialiased;
       opacity:0;transform:translateY(var(--mu-space-2));
       transition:opacity var(--mu-duration-settle) var(--mu-ease-out),transform var(--mu-duration-settle) var(--mu-ease-settle)}
@@ -99,8 +99,8 @@ function showSaveToast({
       background:var(--mu-success);color:var(--mu-surface);font-size:11px;flex:none}
     .err .dot{background:var(--mu-danger)}
     a{color:var(--mu-accent);font-weight:500;text-decoration:none;margin-inline-start:var(--mu-inset);border-radius:var(--mu-radius-xs)}
-    a:hover{text-decoration:underline}
-    a:focus-visible{outline:var(--mu-focus-width) solid var(--mu-focus);outline-offset:var(--mu-focus-width)}
+    a:hover,a:focus-visible{text-decoration:underline;text-underline-offset:.2em}
+    a:focus-visible{outline:none;text-decoration-style:double}
     @media (prefers-reduced-motion:reduce){.toast{transform:none}}`;
   const toast = document.createElement("div");
   toast.className = ok ? "toast" : "toast err";

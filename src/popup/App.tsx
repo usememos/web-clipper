@@ -83,7 +83,7 @@ function IdentityBadge({ identity }: { identity: PopupIdentity }) {
 
 // Fills the fixed popup size (set in index.html) so every view has identical dimensions.
 function Frame({ children }: { children: React.ReactNode }) {
-  return <div className="flex h-full w-full flex-col bg-mu-canvas text-mu-ink">{children}</div>;
+  return <div className="flex h-full w-full flex-col bg-mu-canvas text-mu-text">{children}</div>;
 }
 
 function GatePrompt({
@@ -104,7 +104,7 @@ function GatePrompt({
       <Header left={identity ? <IdentityBadge identity={identity} /> : <AppBrand />} instanceUrl={instanceUrl} />
       <div className="flex flex-1 flex-col items-center justify-center gap-2 px-6 text-center">
         {title ? <p className="mu-label">{title}</p> : null}
-        <p className="mu-body text-mu-ink-muted">{body}</p>
+        <p className="mu-body text-mu-text-secondary">{body}</p>
         {learnMore ? (
           <Link href={learnMore.url} external className="mu-body">
             {learnMore.label}
@@ -214,7 +214,7 @@ function CaptureNotice({
               ? t("popupCaptureContentUnavailable")
               : t("popupCaptureFailed");
   return (
-    <p role="status" className="mu-caption text-mu-ink-muted">
+    <p role="status" className="mu-caption text-mu-text-secondary">
       {text}
     </p>
   );
@@ -300,10 +300,10 @@ function SignedInView({ c, state, blocked }: { c: ClipperState; state: ReadyPopu
           </InlineStatus>
         ) : null}
         {c.savedClip || c.imageCount > 0 ? (
-          <div className="mu-caption flex shrink-0 items-center justify-between gap-3 overflow-hidden text-mu-ink-muted">
+          <div className="mu-caption flex shrink-0 items-center justify-between gap-3 overflow-hidden text-mu-text-secondary">
             {c.savedClip ? (
               <div role="status" className="flex min-w-0 max-w-full items-center gap-1 overflow-hidden">
-                <HistoryIcon aria-hidden="true" className="mu-icon mu-s-sm shrink-0" />
+                <HistoryIcon aria-hidden="true" className="mu-icon-sm shrink-0" />
                 <span className="min-w-0 flex-1 truncate">{t("popupSavedAt", savedAt)}</span>
                 <span aria-hidden="true" className="shrink-0">
                   ·
@@ -321,7 +321,7 @@ function SignedInView({ c, state, blocked }: { c: ClipperState; state: ReadyPopu
             ) : null}
             {c.imageCount > 0 ? (
               <span className="flex shrink-0 items-center gap-1 font-mu-mono" title={tp("popupSelectionImages", c.imageCount)}>
-                <PaperclipIcon aria-hidden="true" className="mu-icon mu-s-sm" />
+                <PaperclipIcon aria-hidden="true" className="mu-icon-sm" />
                 <span aria-hidden="true">{c.imageCount}</span>
                 <span className="sr-only">{tp("popupSelectionImages", c.imageCount)}</span>
               </span>
@@ -350,12 +350,15 @@ function SignedInView({ c, state, blocked }: { c: ClipperState; state: ReadyPopu
           />
           <Button
             variant="primary"
-            className={`min-w-0 flex-1 overflow-hidden ${justSaved ? "data-disabled:opacity-100" : ""}`}
+            // The confirmation keeps the primary look for its moment: it ignores presses instead of
+            // taking ui's disabled fill, which would read as "can't save".
+            className={`min-w-0 flex-1 overflow-hidden ${justSaved ? "pointer-events-none" : ""}`}
             icon={justSaved ? <CheckCircle2Icon /> : undefined}
             loading={c.busy}
             loadingLabel={t("commonSaving")}
-            disabled={justSaved || !!blocked || !!connectionError || c.spaceUnavailable || !c.content.trim()}
-            onClick={onSave}
+            aria-disabled={justSaved || undefined}
+            disabled={!!blocked || !!connectionError || c.spaceUnavailable || !c.content.trim()}
+            onClick={justSaved ? undefined : onSave}
             title={saveButtonLabel}
           >
             <span className="truncate">{saveButtonLabel}</span>
@@ -414,7 +417,7 @@ export function App() {
       <Frame>
         <Header left={<AppBrand />} />
         <div className="flex flex-1 flex-col items-center justify-center gap-2 px-6 text-center">
-          <p className="mu-body text-mu-ink-muted">{t("popupChooseConnection")}</p>
+          <p className="mu-body text-mu-text-secondary">{t("popupChooseConnection")}</p>
           <Button variant="primary" className="mt-2 w-full" onClick={openOptions}>
             {t("commonOpenSettings")}
           </Button>

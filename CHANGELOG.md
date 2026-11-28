@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Improvements
+
+- Update the shared Memos design system to 26.11.26, the refreshed interface of Memos 26.11: flat controls with fine edges in place of shadows, a warmer light theme, and visibility options in the popup that read as a name with a description.
+
 ## [0.6.1](https://github.com/usememos/web-clipper/compare/v0.6.0...v0.6.1) (2026-11-01)
 
 ### Improvements

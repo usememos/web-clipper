@@ -15,8 +15,8 @@ importers:
         specifier: 26.10.30
         version: 26.10.30(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
       '@usememos/ui':
-        specifier: 26.10.5
-        version: 26.10.5(@base-ui/react@1.9.0(@date-fns/tz@1.5.0)(@types/react@19.2.17)(date-fns@4.4.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(lucide-react@1.23.0(react@19.2.7))(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+        specifier: 26.11.26
+        version: 26.11.26(@base-ui/react@1.9.0(@date-fns/tz@1.5.0)(@types/react@19.2.17)(date-fns@4.4.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(lucide-react@1.23.0(react@19.2.7))(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
       clsx:
         specifier: ^2.1.1
         version: 2.1.1
@@ -838,8 +838,8 @@ packages:
       react-dom:
         optional: true
 
-  '@usememos/ui@26.10.5':
-    resolution: {integrity: sha512-F7I1SHM4Tn2rKamVK9dbp7Hi7+CoL1p0dQ/6S+xRWRepRs8gsz+G2vOhwTjrSQMmXJmHcX8cr9+prlgUqd3VqA==}
+  '@usememos/ui@26.11.26':
+    resolution: {integrity: sha512-Ah3SA179h0Pnm25LhzqTHwz1U4JOxUufX1teWC4bpdmKnVzMy2DlVsMdP/vAumrTnqcPvmTbq2k4daThFeSdWw==}
     peerDependencies:
       '@base-ui/react': 1.9.0
       lucide-react: '>=1.0.0'
@@ -1641,6 +1641,7 @@ packages:
   image-size@2.0.2:
     resolution: {integrity: sha512-IRqXKlaXwgSMAMtpNzZa1ZAe8m+Sa1770Dhk8VkSsP9LS+iHD62Zd8FQKs8fbPiagBE7BzoFX23cxFnwshpV6w==}
     engines: {node: '>=16.x'}
+    deprecated: Use latest 2.x please
     hasBin: true
 
   immediate@3.0.6:
@@ -3403,7 +3404,7 @@ snapshots:
       react: 19.2.7
       react-dom: 19.2.7(react@19.2.7)
 
-  '@usememos/ui@26.10.5(@base-ui/react@1.9.0(@date-fns/tz@1.5.0)(@types/react@19.2.17)(date-fns@4.4.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(lucide-react@1.23.0(react@19.2.7))(react-dom@19.2.7(react@19.2.7))(react@19.2.7)':
+  '@usememos/ui@26.11.26(@base-ui/react@1.9.0(@date-fns/tz@1.5.0)(@types/react@19.2.17)(date-fns@4.4.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7))(lucide-react@1.23.0(react@19.2.7))(react-dom@19.2.7(react@19.2.7))(react@19.2.7)':
     dependencies:
       '@base-ui/react': 1.9.0(@date-fns/tz@1.5.0)(@types/react@19.2.17)(date-fns@4.4.0)(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
       lucide-react: 1.23.0(react@19.2.7)

@@ -4,8 +4,8 @@
 @import "@usememos/ui/styles.css";
 @import "@usememos/ui/tailwind.css";
 
-/* ui's tailwind.css maps its color, shadow, radius and font tokens to mu- utilities
-   (bg-mu-surface, text-mu-ink-muted, rounded-mu-md, shadow-mu-pop). Colors switch with ui's
+/* ui's tailwind.css maps its color, radius and font tokens to mu- utilities
+   (bg-mu-surface, text-mu-text-secondary, rounded-mu-md). Colors switch with ui's
    data-theme, so classes need no dark: variant. Only the default fonts are mapped here, so
    Tailwind's font-sans and font-mono stay the system fonts ui uses. */
 @theme inline {
@@ -51,6 +51,6 @@
   }
   body {
     background-color: var(--mu-canvas);
-    color: var(--mu-ink);
+    color: var(--mu-text);
   }
 }

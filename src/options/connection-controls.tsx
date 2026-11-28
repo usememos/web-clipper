@@ -34,19 +34,19 @@ export function StepRow({
       ? "border-transparent bg-mu-success-soft text-mu-success"
       : state === "active"
         ? "border-transparent bg-mu-primary text-mu-on-primary"
-        : "border-[1.5px] border-dashed border-mu-edge bg-transparent text-mu-ink-muted";
+        : "border-[1.5px] border-dashed border-mu-edge bg-transparent text-mu-text-secondary";
 
   return (
     <div className="grid grid-cols-[1.5rem_1fr] gap-x-3">
       <div className="flex flex-col items-center">
         <div className={`${markBase} ${mark}`}>
-          {state === "done" ? <CheckIcon className="mu-icon mu-s-sm" /> : state === "locked" ? <LockIcon className="mu-icon mu-s-xs" /> : n}
+          {state === "done" ? <CheckIcon className="mu-icon-sm" /> : state === "locked" ? <LockIcon className="mu-icon-xs" /> : n}
         </div>
         {last ? null : <div className="my-1 w-px flex-1 bg-mu-line" />}
       </div>
       <div className="min-w-0 pb-8">
-        <div className={`mu-title ${state === "locked" ? "text-mu-ink-muted" : ""}`}>{title}</div>
-        {summary ? <div className="mu-body mt-1 flex flex-wrap items-center gap-2 text-mu-ink-muted">{summary}</div> : null}
+        <div className={`mu-title ${state === "locked" ? "text-mu-text-secondary" : ""}`}>{title}</div>
+        {summary ? <div className="mu-body mt-1 flex flex-wrap items-center gap-2 text-mu-text-secondary">{summary}</div> : null}
         {children ? <div className="mt-3">{children}</div> : null}
       </div>
     </div>

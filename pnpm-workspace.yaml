@@ -8,3 +8,4 @@ minimumReleaseAgeExclude:
   - '@usememos/editor@26.10.30'
   - '@usememos/ui@26.10.3'
   - '@usememos/ui@26.10.5'
+  - '@usememos/ui@26.11.26'

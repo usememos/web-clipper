@@ -105,7 +105,7 @@ function OptionsHeader({
           }}
         >
           <Select.Trigger aria-label={t("optionsLanguage")} className="max-w-48">
-            <LanguagesIcon aria-hidden="true" className="mu-icon text-mu-ink-muted" />
+            <LanguagesIcon aria-hidden="true" className="mu-icon text-mu-text-secondary" />
             <Select.Value className="truncate" />
           </Select.Trigger>
           <Select.Popup align="end">
@@ -127,10 +127,10 @@ function LocalTemplateStep({ enabled }: { enabled: boolean }) {
   return (
     <StepRow n={2} state={enabled ? "active" : "locked"} title={t("optionsClipTemplate")} last>
       {!enabled ? (
-        <p className="mu-body text-mu-ink-muted">{t("optionsTemplateLocked")}</p>
+        <p className="mu-body text-mu-text-secondary">{t("optionsTemplateLocked")}</p>
       ) : clipTemplate.isLoaded ? (
         <div className="space-y-5">
-          <p className="mu-body text-mu-ink-muted">{t("optionsTemplateDescription")}</p>
+          <p className="mu-body text-mu-text-secondary">{t("optionsTemplateDescription")}</p>
           <TemplateEditor
             initial={clipTemplate.template ?? DEFAULT_TEMPLATE}
             onSave={clipTemplate.saveTemplate}
@@ -138,7 +138,7 @@ function LocalTemplateStep({ enabled }: { enabled: boolean }) {
           />
         </div>
       ) : (
-        <div className="mu-body flex items-center gap-2 text-mu-ink-muted" aria-live="polite">
+        <div className="mu-body flex items-center gap-2 text-mu-text-secondary" aria-live="polite">
           <Spinner label={t("commonLoading")} />
           {t("optionsLoadingTemplate")}
         </div>
@@ -163,14 +163,14 @@ function MethodOption({
 }) {
   return (
     <div className="flex items-start gap-3">
-      <span className="flex size-8 shrink-0 items-center justify-center rounded-mu-lg bg-mu-well text-mu-ink-muted">{icon}</span>
+      <span className="flex size-8 shrink-0 items-center justify-center rounded-mu-lg bg-mu-well text-mu-text-secondary">{icon}</span>
       <div className="min-w-0 flex-1 space-y-3">
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <p className="mu-label">{title}</p>
             {badge}
           </div>
-          <p className="mu-body mt-1 text-mu-ink-muted">{description}</p>
+          <p className="mu-body mt-1 text-mu-text-secondary">{description}</p>
         </div>
         {action}
       </div>
@@ -182,7 +182,7 @@ function MethodChoice({ busy, onUseMemos, onDirect }: { busy: boolean; onUseMemo
   return (
     <div className="space-y-5">
       <MethodOption
-        icon={<LogInIcon className="mu-icon" />}
+        icon={<LogInIcon className="mu-icon-md" />}
         title={t("optionsSignInTitle")}
         badge={<Badge>{t("commonRecommended")}</Badge>}
         description={t("optionsAccountConnectionDescription")}
@@ -194,7 +194,7 @@ function MethodChoice({ busy, onUseMemos, onDirect }: { busy: boolean; onUseMemo
       />
       <Separator />
       <MethodOption
-        icon={<ServerIcon className="mu-icon" />}
+        icon={<ServerIcon className="mu-icon-md" />}
         title={t("optionsDirectConnection")}
         description={t("optionsDirectDescription")}
         action={
@@ -260,7 +260,7 @@ function DirectSetup({ initialUrl, onBack, onConnected }: { initialUrl?: string 
       </Button>
       <div>
         <p className="mu-label">{t("optionsConnectDirectly")}</p>
-        <p className="mu-body mt-1 text-mu-ink-muted">{t("optionsDirectSetupDescription")}</p>
+        <p className="mu-body mt-1 text-mu-text-secondary">{t("optionsDirectSetupDescription")}</p>
       </div>
       <Field.Root invalid={fieldError === "url"}>
         <Field.Label>{t("optionsInstanceUrl")}</Field.Label>
@@ -287,7 +287,7 @@ function DirectSetup({ initialUrl, onBack, onConnected }: { initialUrl?: string 
               {t("optionsCreateToken")}
             </Link>
           ) : (
-            <span className="mu-caption text-mu-ink-muted">{t("optionsEnterUrlForTokenSettings")}</span>
+            <span className="mu-caption text-mu-text-secondary">{t("optionsEnterUrlForTokenSettings")}</span>
           )}
         </div>
         <Input
@@ -451,10 +451,10 @@ function UseMemosSetup({ replacing, onBack, onConnected }: { replacing: boolean;
           <p className="mu-label">{t("optionsSignInTitle")}</p>
           <Badge>{t("commonRecommended")}</Badge>
         </div>
-        <p className="mu-body mt-1 text-mu-ink-muted">{t("optionsUseMemosSetupDescription")}</p>
+        <p className="mu-body mt-1 text-mu-text-secondary">{t("optionsUseMemosSetupDescription")}</p>
       </div>
       {!isLoaded ? (
-        <div className="mu-body flex items-center gap-2 text-mu-ink-muted">
+        <div className="mu-body flex items-center gap-2 text-mu-text-secondary">
           <Spinner label={t("commonLoading")} />
           {t("optionsCheckingAccount")}
         </div>
@@ -468,7 +468,7 @@ function UseMemosSetup({ replacing, onBack, onConnected }: { replacing: boolean;
           {candidate.status === "ready" ? (
             <div className="space-y-3">
               <div className="mu-body flex flex-wrap items-center gap-2">
-                <span className="text-fact text-mu-ink">
+                <span className="text-fact text-mu-text">
                   {safeHost(candidate.instanceUrl)} · {candidate.version}
                 </span>
                 <Badge tone="success" icon={<CheckIcon />}>
@@ -497,7 +497,7 @@ function UseMemosSetup({ replacing, onBack, onConnected }: { replacing: boolean;
                   {t("optionsNoConnectionFound")}
                 </p>
               ) : null}
-              <p className="mu-body text-mu-ink-muted">{t("optionsRepairDestination")}</p>
+              <p className="mu-body text-mu-text-secondary">{t("optionsRepairDestination")}</p>
               <div className="flex flex-wrap gap-2">
                 <a
                   className={buttonClasses({ variant: "primary" })}
@@ -532,7 +532,7 @@ function UseMemosSetup({ replacing, onBack, onConnected }: { replacing: boolean;
         </p>
       ) : null}
       {activationError ? <ErrorNotice kind={activationError.errorKind} version={activationError.version} source="usememos" /> : null}
-      {user && replacing ? <p className="mu-caption text-mu-ink-muted">{t("optionsCurrentConnectionActive")}</p> : null}
+      {user && replacing ? <p className="mu-caption text-mu-text-secondary">{t("optionsCurrentConnectionActive")}</p> : null}
     </div>
   );
 }
@@ -553,10 +553,10 @@ function ConnectedSummary({
   const insecureHttp = connection.instanceUrl?.startsWith("http://") ?? false;
   return (
     <div className="space-y-3">
-      <div className="mu-body flex flex-wrap items-center gap-2 text-mu-ink-muted">
-        <span className="inline-flex items-center gap-1 text-fact text-mu-ink">
+      <div className="mu-body flex flex-wrap items-center gap-2 text-mu-text-secondary">
+        <span className="inline-flex items-center gap-1 text-fact text-mu-text">
           {connection.instanceUrl ? (
-            <Link href={connection.instanceUrl} external muted className="text-mu-ink">
+            <Link href={connection.instanceUrl} external muted className="text-mu-text">
               {host}
             </Link>
           ) : (
@@ -571,9 +571,9 @@ function ConnectedSummary({
       {connection.source === "usememos" && isSignedIn ? (
         <UserBadge compact />
       ) : connection.displayName ? (
-        <p className="mu-body text-mu-ink-muted">{t("optionsConnectedAs", connection.displayName)}</p>
+        <p className="mu-body text-mu-text-secondary">{t("optionsConnectedAs", connection.displayName)}</p>
       ) : null}
-      {connection.source === "direct" ? <p className="mu-body text-mu-ink-muted">{t("optionsTokenSaved")}</p> : null}
+      {connection.source === "direct" ? <p className="mu-body text-mu-text-secondary">{t("optionsTokenSaved")}</p> : null}
       {insecureHttp ? <HttpConnectionWarning /> : null}
       {connection.verificationError && connection.verificationError !== "mixed-content" ? (
         <ErrorNotice kind={connection.verificationError} source={connection.source} />
@@ -656,7 +656,7 @@ export function Options() {
         : t("optionsConnectToMemos");
 
   return (
-    <div className="mx-auto max-w-2xl space-y-8 px-6 py-10">
+    <div className="mx-auto max-w-2xl space-y-8 px-6 py-8">
       <div>
         <OptionsHeader sub={sub} locale={localePreference} onLocaleChange={changeLocale} />
         {localeError ? (
@@ -671,7 +671,7 @@ export function Options() {
           summary={ready && !effectiveView ? undefined : <span>{t("optionsConnectionSummary")}</span>}
         >
           {active.isChecking && active.source === null && view === null ? (
-            <div className="mu-body flex items-center gap-2 text-mu-ink-muted">
+            <div className="mu-body flex items-center gap-2 text-mu-text-secondary">
               <Spinner label={t("commonLoading")} />
               {t("optionsCheckingConnection")}
             </div>

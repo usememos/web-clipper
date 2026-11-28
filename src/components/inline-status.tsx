@@ -31,8 +31,8 @@ export function InlineStatus({
 }) {
   const { box, accent, icon: Icon } = TONES[tone];
   return (
-    <div role={role} className={`grid grid-cols-[auto_1fr] gap-x-2 mu-body rounded-mu-lg p-3 text-mu-ink ${box} ${className}`}>
-      <Icon aria-hidden="true" className={`mu-icon mt-(--mu-inset) ${accent}`} />
+    <div role={role} className={`grid grid-cols-[auto_1fr] gap-x-2 mu-body rounded-mu-lg p-3 text-mu-text ${box} ${className}`}>
+      <Icon aria-hidden="true" className={`mu-icon-md mt-(--mu-inset) ${accent}`} />
       <div className="min-w-0 space-y-1">
         {title ? <div className={`mu-label ${accent}`}>{title}</div> : null}
         {children ? <div className="space-y-1 break-words">{children}</div> : null}

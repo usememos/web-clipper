@@ -52,8 +52,8 @@ function recordMatches(record: ClipRecord, query: string): boolean {
 function DetailRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="border-t py-2 first:border-t-0">
-      <dt className="mu-caption text-mu-ink-muted">{label}</dt>
-      <dd className="text-fact min-w-0 break-words text-mu-ink [overflow-wrap:anywhere]">{value}</dd>
+      <dt className="mu-caption text-mu-text-secondary">{label}</dt>
+      <dd className="text-fact min-w-0 break-words text-mu-text [overflow-wrap:anywhere]">{value}</dd>
     </div>
   );
 }
@@ -61,10 +61,10 @@ function DetailRow({ label, value }: { label: string; value: string }) {
 function ClipDetail({ record }: { record: ClipRecord }) {
   return (
     <article className="min-w-0 overflow-y-auto bg-mu-surface">
-      <div className="mx-auto max-w-5xl px-5 py-5 sm:px-6 lg:px-8 lg:py-7">
+      <div className="mx-auto max-w-5xl px-5 py-5 sm:px-6 lg:px-8 lg:py-6">
         <header className="flex flex-col gap-4 border-b pb-5 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0">
-            <p className="text-fact truncate text-mu-ink-muted">{host(record.sourceUrl)}</p>
+            <p className="text-fact truncate text-mu-text-secondary">{host(record.sourceUrl)}</p>
             <h2 className="mu-title mt-1">{record.sourceTitle || record.sourceUrl}</h2>
           </div>
           <div className="flex shrink-0 flex-wrap gap-2">
@@ -79,14 +79,14 @@ function ClipDetail({ record }: { record: ClipRecord }) {
           </div>
         </header>
 
-        <div className="grid gap-7 pt-6 xl:grid-cols-[minmax(0,1fr)_17rem] xl:gap-8">
+        <div className="grid gap-6 pt-6 xl:grid-cols-[minmax(0,1fr)_17rem] xl:gap-8">
           <div className="min-w-0 space-y-6">
             {record.selection ? (
               <section>
                 <div className="mb-2 flex items-center justify-between gap-3">
                   <h3 className={SECTION_LABEL_CLASS}>{t("historySelection")}</h3>
                   {record.selection.imageCount ? (
-                    <span className="mu-caption text-mu-ink-muted">{tp("historySelectedImages", record.selection.imageCount)}</span>
+                    <span className="mu-caption text-mu-text-secondary">{tp("historySelectedImages", record.selection.imageCount)}</span>
                   ) : null}
                 </div>
                 <pre className="mu-body max-h-56 overflow-auto whitespace-pre-wrap rounded-mu-md border-s-2 border-(--clip-highlight) bg-(--clip-highlight-wash)/35 px-4 py-3">
@@ -175,7 +175,7 @@ export function ClipHistory() {
       <div className="mb-3 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
         <div className="flex items-baseline gap-2">
           <h1 className="mu-heading">{t("historyTitle")}</h1>
-          {records ? <p className="mu-caption text-mu-ink-muted">{tp("historyCount", records.length)}</p> : null}
+          {records ? <p className="mu-caption text-mu-text-secondary">{tp("historyCount", records.length)}</p> : null}
         </div>
         <div className="flex flex-col gap-2 sm:flex-row">
           <Input
@@ -210,20 +210,20 @@ export function ClipHistory() {
       </div>
 
       {records === null ? (
-        <div className="mu-caption flex min-h-72 flex-1 items-center justify-center gap-2 text-mu-ink-muted">
+        <div className="mu-caption flex min-h-72 flex-1 items-center justify-center gap-2 text-mu-text-secondary">
           <Spinner label={t("commonLoading")} />
           {t("commonLoading")}
         </div>
       ) : records.length === 0 ? (
         <div className="flex min-h-80 flex-1 flex-col items-center justify-center rounded-mu-xl border border-dashed px-6 text-center">
-          <span className="mb-3 flex size-10 items-center justify-center rounded-mu-full bg-mu-well text-mu-ink-muted">
-            <FileTextIcon className="mu-icon" />
+          <span className="mb-3 flex size-10 items-center justify-center rounded-mu-full bg-mu-well text-mu-text-secondary">
+            <FileTextIcon className="mu-icon-md" />
           </span>
           <p className="mu-title">{t("historyEmptyTitle")}</p>
-          <p className="mu-body mt-1 max-w-sm text-mu-ink-muted">{t("historyEmptyDescription")}</p>
+          <p className="mu-body mt-1 max-w-sm text-mu-text-secondary">{t("historyEmptyDescription")}</p>
         </div>
       ) : filtered.length === 0 ? (
-        <div className="mu-caption flex min-h-72 flex-1 items-center justify-center rounded-mu-xl border border-dashed text-mu-ink-muted">
+        <div className="mu-caption flex min-h-72 flex-1 items-center justify-center rounded-mu-xl border border-dashed text-mu-text-secondary">
           {t("historyNoResults")}
         </div>
       ) : (
@@ -235,23 +235,28 @@ export function ClipHistory() {
             {filtered.map((record) => {
               const active = selected?.id === record.id;
               return (
-                <button
-                  type="button"
-                  key={record.id}
-                  onClick={() => setSelectedId(record.id)}
-                  className={`relative block w-full border-b px-3 py-2 text-start last:border-b-0 mu-focus hover:bg-mu-hover focus-visible:z-10 focus-visible:-outline-offset-2 ${
-                    active ? "bg-mu-hover" : ""
-                  }`}
-                  aria-current={active ? "true" : undefined}
-                >
-                  {active ? <span aria-hidden="true" className="absolute inset-y-2 start-0 w-[3px] rounded-e-mu-sm bg-mu-primary" /> : null}
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-fact truncate text-mu-ink-muted">{host(record.sourceUrl)}</span>
-                    <span className="text-fact shrink-0 text-mu-ink-muted">{formatDateTime(record.savedAt, SHORT_TIMESTAMP)}</span>
-                  </div>
-                  <p className="mu-label truncate">{record.sourceTitle || record.sourceUrl}</p>
-                  <p className="mu-caption line-clamp-2 text-mu-ink-muted">{preview(record)}</p>
-                </button>
+                // mu-focus recolors the button's reserved 1px border on keyboard focus, so the
+                // divider sits on the wrapper and the padding gives that pixel back.
+                <div key={record.id} className="border-b last:border-b-0">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedId(record.id)}
+                    className={`relative block w-full border-(length:--mu-control-border-width) px-[calc(var(--mu-space-3)-var(--mu-control-border-width))] py-[calc(var(--mu-space-2)-var(--mu-control-border-width))] text-start mu-focus not-focus-visible:border-transparent hover:bg-mu-hover ${
+                      active ? "bg-mu-hover" : ""
+                    }`}
+                    aria-current={active ? "true" : undefined}
+                  >
+                    {active ? (
+                      <span aria-hidden="true" className="absolute inset-y-2 -start-px w-[3px] rounded-e-mu-sm bg-mu-primary" />
+                    ) : null}
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-fact truncate text-mu-text-secondary">{host(record.sourceUrl)}</span>
+                      <span className="text-fact shrink-0 text-mu-text-secondary">{formatDateTime(record.savedAt, SHORT_TIMESTAMP)}</span>
+                    </div>
+                    <p className="mu-label truncate">{record.sourceTitle || record.sourceUrl}</p>
+                    <p className="mu-caption line-clamp-2 text-mu-text-secondary">{preview(record)}</p>
+                  </button>
+                </div>
               );
             })}
           </nav>

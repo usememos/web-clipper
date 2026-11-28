@@ -13,8 +13,8 @@ export const MEMO_EXTENSIONS = [tags()];
 const THEME = {
   tokens: {
     colors: {
-      text: "var(--mu-ink)",
-      muted: "var(--mu-ink-muted)",
+      text: "var(--mu-text)",
+      muted: "var(--mu-text-secondary)",
       // The frame below paints the field's background, as the textarea did.
       background: "transparent",
       accent: "var(--mu-accent)",
@@ -46,11 +46,9 @@ export function MemoEditor({
 }) {
   return (
     // The frame is a ui Textarea around the editor (textareaClasses), and scrolls internally so a
-    // long clip never pushes Save off the fixed-height popup. ui draws the textarea ring on :focus
-    // only; the editable element sits inside the frame, so focus-within adds the same ring.
-    <div
-      className={`${textareaClasses()} min-h-0 flex-1 resize-none overflow-y-auto focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-mu-focus`}
-    >
+    // long clip never pushes Save off the fixed-height popup. Like every ui field it keeps its
+    // edge on focus; the caret shows where typing goes.
+    <div className={`${textareaClasses()} min-h-0 flex-1 resize-none overflow-y-auto`}>
       <MarkdownEditor
         value={value}
         onChange={onChange}

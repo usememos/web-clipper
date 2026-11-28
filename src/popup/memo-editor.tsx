@@ -26,7 +26,7 @@ const THEME = {
       danger: "var(--mu-danger)",
     },
     font: "inherit",
-    mono: "var(--mu-font-mu-mono)",
+    mono: "var(--mu-font-mono)",
     fontSize: 14,
     lineHeight: 20,
     radius: "var(--mu-radius-md)",

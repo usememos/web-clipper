@@ -58,8 +58,8 @@ Pages with no article to extract, such as dashboards, search results, and feeds,
 ## How to use
 
 1. Open the extension settings and choose a connection method:
-   - **usememos.com (Recommended):** sign in, then connect an instance. Your connection information is available after signing in on another device.
-   - **Direct connection:** enter your Memos instance URL and a personal access token. No usememos.com account is required, and the connection stays in this browser.
+   - **Direct connection (Recommended):** enter your Memos instance URL and a personal access token. No usememos.com account is required, and the connection stays in this browser.
+   - **usememos.com:** sign in, then connect an instance. Your connection information is available after signing in on another device.
 2. Open the extension on a page.
 3. Review the captured content, choose its visibility and optional space from the same menu, and save.
 

@@ -182,24 +182,24 @@ function MethodChoice({ busy, onUseMemos, onDirect }: { busy: boolean; onUseMemo
   return (
     <div className="space-y-5">
       <MethodOption
-        icon={<LogInIcon className="mu-icon-md" />}
-        title={t("optionsSignInTitle")}
+        icon={<ServerIcon className="mu-icon-md" />}
+        title={t("optionsDirectConnection")}
         badge={<Badge>{t("commonRecommended")}</Badge>}
-        description={t("optionsAccountConnectionDescription")}
+        description={t("optionsDirectDescription")}
         action={
-          <Button variant="primary" loading={busy} onClick={onUseMemos}>
-            {t("optionsContinueUseMemos")}
+          <Button variant="primary" disabled={busy} onClick={onDirect}>
+            {t("optionsConnectDirectly")}
           </Button>
         }
       />
       <Separator />
       <MethodOption
-        icon={<ServerIcon className="mu-icon-md" />}
-        title={t("optionsDirectConnection")}
-        description={t("optionsDirectDescription")}
+        icon={<LogInIcon className="mu-icon-md" />}
+        title={t("optionsSignInTitle")}
+        description={t("optionsAccountConnectionDescription")}
         action={
-          <Button disabled={busy} onClick={onDirect}>
-            {t("optionsConnectDirectly")}
+          <Button loading={busy} onClick={onUseMemos}>
+            {t("optionsContinueUseMemos")}
           </Button>
         }
       />
@@ -447,10 +447,7 @@ function UseMemosSetup({ replacing, onBack, onConnected }: { replacing: boolean;
         {t("optionsBackToMethods")}
       </Button>
       <div>
-        <div className="flex flex-wrap items-center gap-2">
-          <p className="mu-label">{t("optionsSignInTitle")}</p>
-          <Badge>{t("commonRecommended")}</Badge>
-        </div>
+        <p className="mu-label">{t("optionsSignInTitle")}</p>
         <p className="mu-body mt-1 text-mu-text-secondary">{t("optionsUseMemosSetupDescription")}</p>
       </div>
       {!isLoaded ? (

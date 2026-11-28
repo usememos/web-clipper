@@ -8,12 +8,12 @@ Issue: [#2 — Support direct connection with an instance URL and access token](
 
 The clipper will support two explicit ways to obtain a Memos instance URL and access token:
 
-1. **usememos.com (Recommended)** — the current OAuth flow. The extension signs in to usememos.com and reads the instance URL and access token attached to that account. The account-backed connection information can be loaded after signing in on another device.
-2. **Direct connection** — the user enters an instance URL and a Memos personal access token (PAT) in the extension. No usememos.com account is required, and the connection stays on this browser.
+1. **Direct connection (Recommended)** — the user enters an instance URL and a Memos personal access token (PAT) in the extension. No usememos.com account is required, and the connection stays on this browser.
+2. **usememos.com** — the OAuth flow. The extension signs in to usememos.com and reads the instance URL and access token attached to that account. The account-backed connection information can be loaded after signing in on another device.
 
 Both flows resolve to the same background-only `ResolvedConnection`. The popup, options renderer, and content scripts receive only sanitized connection state; they never receive a saved PAT.
 
-When no connection exists, the settings page starts with an explicit choice between the two methods. **Sign in with usememos.com** is listed first and marked **Recommended** because the connection information is attached to the account and can be loaded after signing in on another device. **Direct connection** is the second choice for users who want a device-local setup without a usememos.com account. The instance URL and PAT fields appear only after the user chooses direct connection.
+When no connection exists, the settings page starts with an explicit choice between the two methods. **Direct connection** is listed first and marked **Recommended** because it needs no account and keeps the connection in this browser. **Sign in with usememos.com** is the second choice for users who want the connection information attached to an account and loaded after signing in on another device. (The order was reversed in November 2026, after account data showed that few people used a saved connection on a second browser.) The instance URL and PAT fields appear only after the user chooses direct connection.
 
 ## Background
 
@@ -73,8 +73,8 @@ After a successful switch, credentials for the inactive source are removed. Dire
 For a fresh or disconnected install, the settings hierarchy is:
 
 1. **Choose how to connect**
-   - **Sign in with usememos.com** — first, marked **Recommended**; connection information can be reused after signing in on another device.
-   - **Direct connection** — second; no usememos.com account, credentials stay in this browser.
+   - **Direct connection** — first, marked **Recommended**; no usememos.com account, credentials stay in this browser.
+   - **Sign in with usememos.com** — second; connection information can be reused after signing in on another device.
 2. **Complete the selected method**
    - usememos.com: run the current OAuth and connection flow.
    - Direct: enter Instance URL and Access token, then **Test and save**.
@@ -230,15 +230,15 @@ When there is no connection, show the method choice before any credentials or si
 
 - Heading: **Connect to Memos**
 - Supporting text: “Choose where the clipper should get your connection information.”
-- First option: **Sign in with usememos.com** with a **Recommended** badge.
-  - Benefit: “Save your connection to your usememos.com account and use it after signing in on other devices.”
-  - Action: **Continue with usememos.com**.
-- Second option: **Direct connection**.
+- First option: **Direct connection** with a **Recommended** badge.
   - Benefit: “Connect this browser with an instance URL and personal access token. No usememos.com account is required.”
   - Fact: “Connection information stays in this browser.”
-  - Action: **Connect directly**.
+  - Action: **Connect directly** (the view's one primary button).
+- Second option: **Sign in with usememos.com**.
+  - Benefit: “Save your connection to your usememos.com account and use it after signing in on other devices.”
+  - Action: **Continue with usememos.com**.
 
-Render these as two full-width option rows with a clear title, short description, and action. The recommended option is first and uses the existing amber highlight only for its **Recommended** badge; direct remains equally discoverable without competing visual emphasis. Do not show the direct fields on this initial view.
+Render these as two full-width option rows with a clear title, short description, and action. The recommended option is first, carries the **Recommended** badge, and owns the primary button; usememos.com remains equally discoverable with a default button. Do not show the direct fields on this initial view.
 
 ### 2. Complete usememos.com setup
 
@@ -351,7 +351,7 @@ Error copy must not suggest “sign in to usememos.com” when the active source
 
 - Absence of `memosConnectionConfigV1` on an existing install means “legacy usememos.com behavior,” not “disconnected.”
 - If valid cloud connection metadata is found in an existing OAuth account, expose it as source `usememos`. An OAuth session without an instance URL and token still shows the method choice.
-- A fresh install with no OAuth session has source `none` and sees the connection-method choice, with usememos.com first and marked **Recommended**.
+- A fresh install with no OAuth session has source `none` and sees the connection-method choice, with direct connection first and marked **Recommended**.
 - Existing OAuth session V2, version cache, clip template, popup cache format, and save-attempt records should be migrated or invalidated deliberately; never reinterpret an old value as a direct credential.
 - README setup instructions should describe both methods once the feature ships.
 
@@ -409,7 +409,7 @@ This order avoids building a direct form on top of code paths that still assume 
 ### Options UI tests
 
 - A fresh install shows the two connection methods before showing credentials or starting OAuth.
-- The usememos.com option appears first, carries the **Recommended** badge, and explains that account-backed connection information can be reused after signing in on another device.
+- The direct option appears first and carries the **Recommended** badge; the usememos.com option follows and explains that account-backed connection information can be reused after signing in on another device.
 - The direct option explains that it needs no usememos.com account and stays in this browser.
 - Direct fields appear only after **Connect directly** is selected.
 - **Back to connection methods** returns from an unfinished source setup without activating it.

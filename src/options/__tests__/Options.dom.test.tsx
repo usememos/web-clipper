@@ -76,11 +76,17 @@ describe("Options connection methods", () => {
     });
   });
 
-  it("shows the method choice first and recommends usememos.com", () => {
+  it("shows the method choice first and recommends the direct connection", () => {
     renderWithUser(<Options />);
 
     expect(screen.getByText("Choose how to connect")).toBeInTheDocument();
-    expect(screen.getByText("Recommended")).toBeInTheDocument();
+    const direct = screen.getByRole("button", { name: "Connect directly" });
+    const account = screen.getByRole("button", { name: /continue with usememos\.com/i });
+    // Direct is listed first and is the only option carrying the badge.
+    expect(direct.compareDocumentPosition(account) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    const badge = screen.getByText("Recommended");
+    expect(badge.compareDocumentPosition(direct) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByText("Direct connection").parentElement).toContainElement(badge);
     expect(screen.getByText(/use it after signing in on other devices/i)).toBeInTheDocument();
     expect(screen.getByText(/personal access token/i)).toBeInTheDocument();
     expect(screen.queryByText(/connection information stays in this browser/i)).not.toBeInTheDocument();

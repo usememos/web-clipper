@@ -6,6 +6,7 @@ allowBuilds:
 minimumReleaseAgeExclude:
   - '@usememos/editor@26.10.28'
   - '@usememos/editor@26.10.30'
+  - '@usememos/editor@26.11.7'
   - '@usememos/ui@26.10.3'
   - '@usememos/ui@26.10.5'
   - '@usememos/ui@26.11.26'

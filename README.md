@@ -81,7 +81,7 @@ History stays in the current browser profile and is not synced through usememos.
 
 - Chromium-based browsers that support Chrome extensions, including Google Chrome, Microsoft Edge, Brave, and Arc
 - Mozilla Firefox 142 or later
-- Memos 0.26.0 or later, including calendar-versioned releases such as 26.10
+- Memos 0.26.0 or later, including calendar-versioned releases such as 26.11
 
 ## Brand assets
 

@@ -338,15 +338,21 @@ export type MemoSummary = CreatedMemo & {
 
 /**
  * Newest memos used to reconcile a POST whose response may have been lost.
- * Unknown future visibility values cannot be a lost clip, so they are skipped.
+ * Unknown future visibility values and comments cannot be a lost clip, so they are skipped.
+ * `topLevelOnly` also asks the server to leave comments out, so they do not use up the page;
+ * set it only where the filter knows `parent` (see `supportsParentFilter`).
  */
 export async function listRecentMemos(
   creds: MemosCredentials,
-  pageSize = 20,
-  creator?: string,
+  options: { pageSize?: number; creator?: string; topLevelOnly?: boolean } = {},
   deps?: InstanceFetchDeps,
 ): Promise<MemoSummary[]> {
-  const params = new URLSearchParams({ pageSize: String(pageSize), orderBy: "create_time desc" });
+  const { pageSize = 20, creator, topLevelOnly } = options;
+  const params = new URLSearchParams({
+    pageSize: String(pageSize),
+    orderBy: "create_time desc",
+    ...(topLevelOnly ? { filter: "parent == null" } : {}),
+  });
   const raw = await apiFetchJson(creds, `/memos?${params}`, { method: "GET" }, deps);
   if (typeof raw !== "object" || raw === null || !Array.isArray((raw as { memos?: unknown }).memos)) return badResponse();
 
@@ -367,6 +373,7 @@ export async function listRecentMemos(
         return badResponse();
       }
       if (!isVisibility(memo.visibility)) return [];
+      if (typeof memo.parent === "string" && memo.parent) return [];
       if (memo.space !== undefined && !isSpaceName(memo.space)) return badResponse();
       return [
         {

@@ -271,7 +271,7 @@ describe("listRecentMemos", () => {
         ],
       }),
     );
-    const memos = await listRecentMemos(creds, 20, "users/steven", { fetchImpl });
+    const memos = await listRecentMemos(creds, { creator: "users/steven" }, { fetchImpl });
     expect(memos).toHaveLength(1);
     expect(fetchImpl.mock.calls[0]![0]).toContain("/api/memos?pageSize=20&orderBy=create_time+desc");
     expect(fetchImpl.mock.calls[0]![0]).not.toContain("filter=");
@@ -299,7 +299,7 @@ describe("listRecentMemos", () => {
       }),
     );
 
-    await expect(listRecentMemos(creds, 20, creator, { fetchImpl })).resolves.toEqual([
+    await expect(listRecentMemos(creds, { creator }, { fetchImpl })).resolves.toEqual([
       expect.objectContaining({ name: "memos/mine", creator }),
     ]);
   });
@@ -327,15 +327,37 @@ describe("listRecentMemos", () => {
       }),
     );
 
-    await expect(listRecentMemos(creds, 20, "users/steven", { fetchImpl })).resolves.toEqual([
+    await expect(listRecentMemos(creds, { creator: "users/steven" }, { fetchImpl })).resolves.toEqual([
       expect.objectContaining({ name: "memos/space", visibility: "SPACE", space: "spaces/team" }),
       expect.objectContaining({ name: "memos/mine", visibility: "PRIVATE" }),
     ]);
   });
 
+  it("asks for top-level memos only where the filter knows parent, and drops comments either way", async () => {
+    const memo = { creator: "users/steven", content: "hello", visibility: "PRIVATE", createTime: "2026-11-28T12:00:00Z" };
+    const fetchImpl = vi.fn().mockImplementation(async () =>
+      jsonResponse({
+        memos: [
+          { ...memo, name: "memos/comment", parent: "memos/mine" },
+          { ...memo, name: "memos/mine" },
+        ],
+      }),
+    );
+
+    await expect(listRecentMemos(creds, { creator: "users/steven", topLevelOnly: true }, { fetchImpl })).resolves.toEqual([
+      expect.objectContaining({ name: "memos/mine" }),
+    ]);
+    expect(new URL(String(fetchImpl.mock.calls[0]![0])).searchParams.get("filter")).toBe("parent == null");
+
+    await expect(listRecentMemos(creds, { creator: "users/steven" }, { fetchImpl })).resolves.toEqual([
+      expect.objectContaining({ name: "memos/mine" }),
+    ]);
+    expect(String(fetchImpl.mock.calls[1]![0])).not.toContain("filter=");
+  });
+
   it("rejects a malformed list response", async () => {
     const fetchImpl = vi.fn().mockResolvedValue(jsonResponse({ memos: [{}] }));
-    await expect(listRecentMemos(creds, 20, undefined, { fetchImpl })).rejects.toMatchObject({ kind: "bad-response" });
+    await expect(listRecentMemos(creds, {}, { fetchImpl })).rejects.toMatchObject({ kind: "bad-response" });
   });
 
   it("rejects a memo whose visibility is missing", async () => {
@@ -344,7 +366,7 @@ describe("listRecentMemos", () => {
         memos: [{ name: "memos/x", creator: "users/steven", content: "hello", createTime: "2026-07-13T12:00:00Z" }],
       }),
     );
-    await expect(listRecentMemos(creds, 20, undefined, { fetchImpl })).rejects.toMatchObject({ kind: "bad-response" });
+    await expect(listRecentMemos(creds, {}, { fetchImpl })).rejects.toMatchObject({ kind: "bad-response" });
   });
 });
 
@@ -463,7 +485,7 @@ describe("API prefix detection", () => {
 
 describe("published OpenAPI compatibility", () => {
   // The 0.x snapshots predate the unversioned API, so those servers answer only under /api/v1;
-  // calendar releases answer only under /api (and /api/v1 with 410 Gone, as 26.10 does).
+  // calendar releases answer only under /api (and /api/v1 with 410 Gone, as 26.10 and 26.11 do).
   it.each(OPENAPI_SNAPSHOT_VERSIONS)("uses the shared %s contract for every required capability", async (version) => {
     const creds = { ...testCreds, instanceUrl: `https://memos-${version}.example.com` };
     const prefix = version.startsWith("0.") ? "/api/v1" : "/api";
@@ -508,6 +530,6 @@ describe("published OpenAPI compatibility", () => {
         { fetchImpl },
       ),
     ).resolves.toEqual({ name: "memos/save-123", uid: undefined });
-    await expect(listRecentMemos(creds, 20, "users/steven", { fetchImpl })).resolves.toHaveLength(1);
+    await expect(listRecentMemos(creds, { creator: "users/steven" }, { fetchImpl })).resolves.toHaveLength(1);
   });
 });

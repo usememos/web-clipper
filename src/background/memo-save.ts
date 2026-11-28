@@ -5,6 +5,7 @@ import { type ClipCaptureInput, recordSuccessfulClip } from "@/lib/clip-records"
 import type { ConnectionSource } from "@/lib/connection-config";
 import { toSaveFailure } from "@/lib/errors";
 import { composeMemoContent } from "@/lib/format";
+import { resolveVersion } from "@/lib/instance-version";
 import {
   createAttachment,
   createMemo,
@@ -16,6 +17,7 @@ import {
   type Visibility,
 } from "@/lib/memos-client";
 import type { SaveResult, SelectionClip } from "@/lib/messages";
+import { supportsParentFilter } from "@/lib/versions";
 
 export type SaveExpectation = { source: ConnectionSource; connectionId: string; instanceUrl: string };
 export type SaveOperation = { requestId: string; startedAt: number; serverMemoId?: string };
@@ -157,7 +159,11 @@ async function savePopupMemoOnce(
   if (previous) {
     try {
       const currentUser = await getCurrentUser(credentials);
-      const recent = await listRecentMemos(credentials, 20, currentUser.name);
+      const version = await resolveVersion(credentials);
+      const recent = await listRecentMemos(credentials, {
+        creator: currentUser.name,
+        topLevelOnly: Boolean(version && supportsParentFilter(version)),
+      });
       const match = recent.find(
         (memo) =>
           memo.content === content &&

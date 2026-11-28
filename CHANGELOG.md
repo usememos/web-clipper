@@ -4,6 +4,9 @@
 
 ### Improvements
 
+- Keep comments out of the check for a save whose response was lost on Memos 26.11.2 and later, where the memo list includes comments.
+- Verify the API contract against the published 26.11 OpenAPI snapshot.
+- Update the Memos Markdown editor to 26.11.7, which keeps text and the caret through Japanese and Korean input and keeps inline code when pasting a URL.
 - Update the shared Memos design system to 26.11.26, the refreshed interface of Memos 26.11: flat controls with fine edges in place of shadows, a warmer light theme, and visibility options in the popup that read as a name with a description.
 
 ## [0.6.1](https://github.com/usememos/web-clipper/compare/v0.6.0...v0.6.1) (2026-11-01)

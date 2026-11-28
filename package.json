@@ -25,7 +25,7 @@
   "type": "module",
   "dependencies": {
     "@base-ui/react": "1.9.0",
-    "@usememos/editor": "26.10.30",
+    "@usememos/editor": "26.11.7",
     "@usememos/ui": "26.11.26",
     "clsx": "^2.1.1",
     "defuddle": "^0.19.2",

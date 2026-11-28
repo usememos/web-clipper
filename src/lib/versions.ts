@@ -5,7 +5,7 @@ import parseSemVer from "semver/functions/parse";
  * Immutable source snapshots currently published in usememos/dotcom/openapi (newest first). Each
  * documents a whole series; the version is the first release of that series.
  */
-export const OPENAPI_SNAPSHOT_VERSIONS = ["26.10.0", "0.31.0", "0.30.0", "0.29.1", "0.28.0", "0.27.1", "0.26.2"] as const;
+export const OPENAPI_SNAPSHOT_VERSIONS = ["26.11.0", "26.10.0", "0.31.0", "0.30.0", "0.29.1", "0.28.0", "0.27.1", "0.26.2"] as const;
 
 type MemosVersion = {
   major: number;
@@ -74,6 +74,16 @@ export function compareVersions(left: string, right: string): number | null {
 /** Spaces shipped with the 0.31 series and remain available in calendar releases. */
 export function supportsSpaces(version: string): boolean {
   const comparison = compareVersions(version, "0.31.0-0");
+  return comparison !== null && comparison >= 0;
+}
+
+/**
+ * From 26.11.2 `ListMemos` returns comments, and its filter gains `parent` to leave them out.
+ * A development build carries its commit day as the patch; the change landed on 2026-11-22, so
+ * only builds from a later day are known to include it.
+ */
+export function supportsParentFilter(version: string): boolean {
+  const comparison = compareVersions(version, CALVER_DEV_PATTERN.test(version) ? "26.11.23-0" : "26.11.2");
   return comparison !== null && comparison >= 0;
 }
 

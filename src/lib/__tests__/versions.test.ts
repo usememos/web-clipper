@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { compareVersions, isSupportedVersion, OPENAPI_SNAPSHOT_VERSIONS, parseMinor, parseVersion, supportsSpaces } from "@/lib/versions";
+import {
+  compareVersions,
+  isSupportedVersion,
+  OPENAPI_SNAPSHOT_VERSIONS,
+  parseMinor,
+  parseVersion,
+  supportsParentFilter,
+  supportsSpaces,
+} from "@/lib/versions";
 
 describe("parseVersion", () => {
   it("parses release prefixes and suffixes without accepting partial versions", () => {
@@ -116,7 +124,7 @@ describe("isSupportedVersion", () => {
 
 describe("OPENAPI_SNAPSHOT_VERSIONS", () => {
   it("keeps immutable documentation snapshots separate from the supported series floor", () => {
-    expect(OPENAPI_SNAPSHOT_VERSIONS).toEqual(["26.10.0", "0.31.0", "0.30.0", "0.29.1", "0.28.0", "0.27.1", "0.26.2"]);
+    expect(OPENAPI_SNAPSHOT_VERSIONS).toEqual(["26.11.0", "26.10.0", "0.31.0", "0.30.0", "0.29.1", "0.28.0", "0.27.1", "0.26.2"]);
   });
 });
 
@@ -135,5 +143,30 @@ describe("supportsSpaces", () => {
   });
   it.each(["0.26.0", "0.30.9", "dev", ""])("does not enable Spaces on %s", (version) => {
     expect(supportsSpaces(version)).toBe(false);
+  });
+});
+
+describe("supportsParentFilter", () => {
+  it.each([
+    "26.11.2",
+    "26.11.3",
+    "26.12.0-rc.1",
+    "27.01.0",
+    "26.11.23-dev.3bea6df",
+    "26.12.1-dev.0123456",
+  ])("is available on %s", (version) => {
+    expect(supportsParentFilter(version)).toBe(true);
+  });
+
+  it.each([
+    "0.31.0",
+    "26.10.0",
+    "26.11.0",
+    "26.11.1",
+    "26.11.5-dev.3bea6df",
+    "26.11.22-dev.3bea6df",
+    "unknown",
+  ])("is not assumed on %s", (version) => {
+    expect(supportsParentFilter(version)).toBe(false);
   });
 });

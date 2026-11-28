@@ -520,6 +520,47 @@ describe("background — SAVE_MEMO message", () => {
     vi.unstubAllGlobals();
   });
 
+  it.each([
+    ["26.11.3", "parent == null"],
+    ["26.10.0", null],
+  ])("reconciles on Memos %s with the memo filter %s, never matching a comment", async (version, filter) => {
+    seedVersion(version);
+    const startedAt = Date.now();
+    const memo = { creator: "users/steven", content: "hello", visibility: "PRIVATE", createTime: new Date(startedAt).toISOString() };
+    const listUrls: string[] = [];
+    let postCount = 0;
+    const fetchMock = vi.fn((url: unknown, init?: RequestInit) => {
+      if (init?.method === "GET" && String(url).endsWith("/api/auth/me")) {
+        return Promise.resolve(jsonResponse({ user: { name: "users/steven" } }));
+      }
+      if (init?.method === "GET" && String(url).includes("/api/memos?")) {
+        listUrls.push(String(url));
+        return Promise.resolve(jsonResponse({ memos: [{ ...memo, name: "memos/comment", parent: "memos/other" }] }));
+      }
+      if (init?.method === "POST" && String(url).includes("/api/memos?memoId=")) {
+        postCount += 1;
+        if (postCount === 1) return Promise.reject(Object.assign(new Error("response lost"), { name: "TimeoutError" }));
+        return Promise.resolve(jsonResponse({ name: "memos/created", uid: "created" }));
+      }
+      return Promise.resolve(new Response(null, { status: 404 }));
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    const request = {
+      type: "SAVE_MEMO",
+      content: "hello",
+      visibility: "PRIVATE",
+      saveRequestId: "clip_comment_123",
+      saveStartedAt: startedAt,
+      ...expected,
+    };
+
+    await expect(emitRuntime(request)).resolves.toEqual({ ok: false, errorKind: "timeout" });
+    await expect(emitRuntime(request)).resolves.toEqual({ ok: true, webUrl: "https://memos.example.com/memos/created" });
+    expect(postCount).toBe(2);
+    expect(listUrls.map((url) => new URL(url).searchParams.get("filter"))).toEqual([filter]);
+    vi.unstubAllGlobals();
+  });
+
   it("ignores unrelated message types", async () => {
     const result = await emitRuntime({ type: "SOMETHING_ELSE" });
     expect(result).toBeUndefined();

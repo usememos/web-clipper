@@ -1,6 +1,6 @@
 # Chrome Web Store listing — Memos Web Clipper
 
-Last updated: 2026-11-01. Version 0.6.1 is submitted to Chrome (pending review, automatic publication after approval) and approved/live on Firefox. See [the release record](docs/releases/0.6.1.md) for package hashes and verification. Version 0.6.0 is published on Chrome.
+Last updated: 2026-11-28. Version 0.6.1 is published on Chrome and Firefox: both public listings showed 0.6.1, updated 2026-11-01, when checked on 2026-11-28. See [the release record](docs/releases/0.6.1.md) for package hashes and verification. `main` holds unreleased changes that affect this listing; see [Next submission](#next-submission).
 
 ## Store listing
 
@@ -24,7 +24,7 @@ Clips go to the Memos connection you choose. Saved-clip history and clip templat
 
 Support: https://github.com/usememos/web-clipper/issues
 
-**Category:** Productivity
+**Category:** Productivity › Tools (the public listing shows Tools)
 
 **Single purpose:** Save web pages, selected text, and images to Memos.
 
@@ -37,23 +37,109 @@ Support: https://github.com/usememos/web-clipper/issues
 | Store icon | 128 × 128 PNG | Ready locally; indigo mark, transparent background | `assets/store/store-icon.png` |
 | Extension icons | 16, 32, 128 px PNG | Updated locally; indigo mark, transparent; no 48 so HiDPI chrome://extensions downsamples the 128 | `public/icons/icon-*.png` |
 | Toolbar icons | 16, 32 px PNG | Updated locally; indigo mark filling the canvas height | `public/icons/action-*.png` |
-| Screenshot 1: selection capture | 1280 × 800 JPEG | Refreshed and uploaded to both stores 2026-10-30 | `assets/store/screenshot-01-selection.jpg` |
-| Screenshot 2: review and visibility | 1280 × 800 JPEG | Refreshed and uploaded to both stores 2026-10-30 | `assets/store/screenshot-02-review.jpg` |
-| Screenshot 3: saved clips | 1280 × 800 JPEG | Refreshed and uploaded to both stores 2026-10-30 | `assets/store/screenshot-03-history.jpg` |
+| Screenshot 1: selection capture | 1280 × 800 JPEG | On both stores since 2026-10-30; needs a re-export before the next release | `assets/store/screenshot-01-selection.jpg` |
+| Screenshot 2: review and visibility | 1280 × 800 JPEG | On both stores since 2026-10-30; needs a re-export before the next release | `assets/store/screenshot-02-review.jpg` |
+| Screenshot 3: saved clips | 1280 × 800 JPEG | On both stores since 2026-10-30; needs a re-export before the next release | `assets/store/screenshot-03-history.jpg` |
 | Small promo tile | 440 × 280 JPEG | Ready locally | `assets/store/promo-small.jpg` |
-| Marquee promo tile | 1400 × 560 JPEG | Refreshed and uploaded to Chrome 2026-10-30 | `assets/store/promo-marquee.jpg` |
+| Marquee promo tile | 1400 × 560 JPEG | On Chrome since 2026-10-30; compare with the refreshed interface before the next release | `assets/store/promo-marquee.jpg` |
 
 Upload screenshots in numbered order. JPEGs are opaque; the icon preserves transparency. [Asset instructions and contact sheet](assets/store/README.md) accompany the exports; `assets/store/store-assets.zip` contains only the six upload assets. The screenshots use the current interface with original sample content and fictional destinations. Editable sources are in [tools/store/](tools/store/README.md).
 
 Brand sources and regeneration are documented in [assets/brand/README.md](assets/brand/README.md). The Memos headline, description, and full introduction come from [BRAND.md](https://github.com/usememos/.github/blob/main/BRAND.md); the extension description comes from the [upstream project catalog](https://github.com/usememos/.github/blob/a1230e35ef01969fcb03c46744286d22bb4302fa/profile/README.md).
 
+## Permissions justification
+
+Drafted from the code on 2026-11-28 for the next submission. The text filed in the dashboard could not be read that day (Google asked the publisher to verify their identity first), so compare each entry with the dashboard before submitting. The permission list itself is unchanged since 0.6.1.
+
+| Permission | Type | Justification |
+| --- | --- | --- |
+| `storage` | permissions | Keeps the user's Memos connection (their Memos address and access token, or their usememos.com sign-in session), their clip template and language choice, and the list of clips they saved from the popup. All of it stays in this browser profile. |
+| `identity` | permissions | Opens the usememos.com sign-in window when the user chooses to connect through usememos.com, and receives the result. It is not used to read the user's Google account. |
+| `contextMenus` | permissions | Adds one right-click item, "Save selection to Memos", shown on selected text and on images. |
+| `activeTab` | permissions | When the user clicks the toolbar button or picks the right-click item, gives access to that one tab so the extension can read what the user is saving and show the save confirmation on the page. |
+| `scripting` | permissions | Reads the selected text, images, and page content from the current tab at the moment the user opens the popup or picks the right-click item, and shows the "Saved to Memos" confirmation there. Nothing runs on any page before the user does one of those two things. |
+| `https://*/*` | host_permissions | Memos is self-hosted, so the address the user saves to can be any domain, and the extension sends the memo there. When the user saves an image, the extension downloads it from whichever site hosts it and uploads it to their Memos as an attachment; that site cannot be known in advance. The usememos.com sign-in service is also reached over HTTPS. |
+| `http://*/*` | host_permissions | Many self-hosted Memos servers on a home network or on the same computer have no HTTPS. This is used only to reach the Memos address the user entered. For an address that is not on the same computer, the user must first confirm sending their access token over an unencrypted connection. Images are never downloaded over HTTP. |
+
+**Remote code:** none. All scripts ship in the package, and the content security policy allows only the extension's own scripts.
+
+## Privacy and data use
+
+### What the stores show today
+
+- **Chrome Web Store** (public listing, 2026-11-28): "The developer has disclosed that it will not collect or use your data", with all three limited-use certifications: not sold, not used for unrelated purposes, not used for creditworthiness or lending.
+- **Firefox Add-ons** (public listing, 2026-11-28, from the package manifest): required data collection of authentication information, browsing activity, and website content.
+
+### What the extension handles
+
+Checked against the code on 2026-11-28. There is no analytics, telemetry, advertising, or error reporting, and nothing is written to synced browser storage.
+
+| Data type | Handled? | Leaves the device? | Where it goes and why |
+| --- | --- | --- | --- |
+| Personally identifiable information | With a usememos.com connection only: the account's display name and profile picture | Read from the usememos.com account service; the name and picture address are kept in this browser profile | Shown in the popup and settings so the user can see which account is connected. |
+| Authentication information | Yes | Yes | A direct connection keeps the user's Memos address and access token in this browser profile and sends the token only to that Memos server. A usememos.com connection keeps a sign-in session in this browser profile, exchanges it with the usememos.com account service, and reads the Memos address and access token stored on that account. |
+| Website content | Yes | Yes, when the user saves | The selected text, page content, and images the user chooses to save go to the user's own Memos server. Clips saved from the popup also keep a copy in this browser profile as the saved-clips history. Saving an image sends a download request to the site that hosts it, without cookies or a referrer. |
+| Web history | Only the pages the user saves | Yes, when the user saves | The address and title of a saved page become part of the memo on the user's own Memos server and of the saved-clips history in this browser profile. The extension does not record other browsing. |
+| Health, financial, personal communications, location, user activity | No | No | Not read or stored, unless they are part of a page the user chooses to save, which is covered under website content. |
+
+### Data use certification
+
+- Data is not sold to third parties.
+- Data is not used for purposes unrelated to saving clips to Memos.
+- Data is not used for creditworthiness or lending.
+
+## Privacy policy
+
+**Privacy policy URL:** https://usememos.com/privacy (live on 2026-11-28; the page says it was last updated August 2, 2026)
+
+The policy covers self-hosted Memos and the usememos.com website. It does not mention the web clipper. See [Known issues](#known-issues).
+
+## Distribution
+
+**Visibility:** Public
+
+**Regions:** not recorded here; check the dashboard.
+
+## Developer info
+
+**Publisher name:** usememos.com (listed as a non-trader)
+
+**Contact email:** shown on the public listing; not recorded in this repository.
+
+**Support URL:** https://github.com/usememos/web-clipper/issues
+
+**Homepage URL:** https://usememos.com/
+
 ## Version history
 
 | Version | Date | Changes | Status |
 | --- | --- | --- | --- |
-| 0.6.1 | 2026-11-01 | Explain saves that Memos 26.10 refuses for a usage limit, naming the memo size against the per-memo limit or the memo count limit, and say how long to wait when rate limited, in all nine languages; Memos Markdown editor 26.10.30 | Chrome pending review with automatic publication; Firefox approved/live |
+| Unreleased | — | Nothing runs on a page until the user opens the clipper there or saves from it, and websites can no longer detect the extension; a right-click save keeps its formatting, images, and confirmation on tabs opened before install or update; relative links in a selection are saved as full addresses; saved-clip history is held to a fixed share of browser storage; refreshed interface from the Memos 26.11 design system; Memos Markdown editor 26.11.7 | Not submitted |
+| 0.6.1 | 2026-11-01 | Explain saves that Memos 26.10 refuses for a usage limit, naming the memo size against the per-memo limit or the memo count limit, and say how long to wait when rate limited, in all nine languages; Memos Markdown editor 26.10.30 | Chrome published; Firefox approved/live |
 | 0.6.0 | 2026-10-30 | Edit clips in the Memos Markdown editor; templates control quotation (`> {{content}}` quotes, `{{content}}` keeps the original Markdown) in all nine languages; popup, settings, saved clips, and the in-page notice rebuilt on the shared Memos design system; refreshed screenshots and marquee tile | Chrome published; Firefox approved/live |
-| 0.5.3 | 2026-10-21 | Preserve confirmed HTTP connections in Firefox; show a non-blocking amber HTTP warning with clearer copy in all nine languages | Chrome pending review with automatic publication; Firefox approved/live |
+| 0.5.3 | 2026-10-21 | Preserve confirmed HTTP connections in Firefox; show a non-blocking amber HTTP warning with clearer copy in all nine languages | Chrome published; Firefox approved/live |
 | 0.5.1 | 2026-10-18 | Indigo bird icons that read on light and dark toolbars and stay sharp on HiDPI screens, serif Memos lockup, aligned extension descriptions in all locales, three store screenshots, both promo tile sizes, compatibility with current Memos calendar releases and development builds, detected versions in unsupported-version connection errors, the Astroid default Space icon, and a persistent popup error with saving disabled when an access token is rejected | Prepared locally; not submitted |
 
-This document records listing and release changes. Versions 0.6.0 and 0.6.1 keep existing permissions, CSP, and data handling; the editor and design system are bundled code, and the extension loads no remote fonts or scripts. Existing publisher details, distribution settings, permission justifications, and privacy disclosures remain in the store dashboard.
+Versions 0.6.0 and 0.6.1 kept the existing permissions, content security policy, and data handling; the editor and design system are bundled code, and the extension loads no remote fonts or scripts.
+
+## Next submission
+
+The unreleased changes keep the same permissions and host permissions, so the install prompt does not change. What does change for the listing:
+
+- **Content script removed.** The package no longer runs a script on every page and no longer exposes any file to websites. The `activeTab` and `scripting` justifications above describe the new behavior; the dashboard text should match them.
+- **Screenshots.** The refreshed interface changes the popup, the visibility menu, settings, and saved clips. Re-export the three screenshots, compare the marquee tile, and upload what changed.
+- **Detailed description.** No feature it lists has changed. One sentence could be added to the privacy paragraph: "The clipper does nothing on a page until you open it or choose Save selection to Memos."
+- **Saved-clips history.** Clips beyond the storage budget keep their title, source, date, and memo link, and lose the copy of their text kept in the browser. "Search previous saves" in the description stays accurate for titles and addresses.
+
+## Review notes
+
+### Known issues
+
+- **Chrome data disclosure differs from Firefox and from the code.** Chrome's listing says no data is collected or used. The Firefox package declares authentication information, browsing activity, and website content, and the table above shows the extension handling all three. With a usememos.com connection, the sign-in session and the stored Memos access token pass through the usememos.com account service, which Clerk runs for the publisher. Review the Chrome disclosure against that before the next submission; a disclosure that does not match the code is a common rejection reason.
+- **The privacy policy does not cover the clipper.** It states that Memos has no hosted account service and that usememos.com needs no account, while the clipper offers sign-in with a usememos.com account that stores the user's Memos address and access token, on a service run by Clerk. The policy needs a section for the clipper, or the listing needs its own policy page, consistent with the disclosure above.
+- **Broad host access.** `https://*/*` and `http://*/*` produce the "read and change all your data on all websites" install warning and draw closer review. The justification is that both the Memos address and image hosts are arbitrary. `http://*/*` could become an optional permission requested for the one Memos address the user enters; that needs a tested migration for existing HTTP connections.
+- **Sign-in needed for the core feature.** Saving needs a Memos server and either a usememos.com sign-in or an access token. Reviewers need test access to exercise a save.
+
+### Rejection history
+
+None recorded.

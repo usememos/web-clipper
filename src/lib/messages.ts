@@ -52,6 +52,7 @@ export type Request =
       expectedInstanceUrl: string;
     }
   | { type: "LIST_CLIP_RECORDS" }
+  | { type: "CLEAR_CLIP_RECORDS" }
   | { type: "AUTH_CHANGED" } // background → extension pages: OAuth session or settings changed
   // Credentials are NOT part of save messages: the background sources them from the active provider.
   | {

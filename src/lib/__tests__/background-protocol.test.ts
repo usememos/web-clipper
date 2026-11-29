@@ -66,6 +66,7 @@ describe("background protocol", () => {
       expectedInstanceUrl: "https://memos.example.com",
     });
     expect(parseBackgroundRequest({ type: "LIST_CLIP_RECORDS" })).toEqual({ type: "LIST_CLIP_RECORDS" });
+    expect(parseBackgroundRequest({ type: "CLEAR_CLIP_RECORDS" })).toEqual({ type: "CLEAR_CLIP_RECORDS" });
   });
 
   it.each([
@@ -136,6 +137,10 @@ describe("background protocol", () => {
     const list = parseBackgroundRequest({ type: "LIST_CLIP_RECORDS" })!;
     const popup = { id: "ext", url: "chrome-extension://ext/src/popup/index.html" };
     const options = { id: "ext", url: "chrome-extension://ext/src/options/index.html" };
+    const clear = parseBackgroundRequest({ type: "CLEAR_CLIP_RECORDS" })!;
+    expect(isTrustedBackgroundRequest(clear, options, "ext")).toBe(true);
+    expect(isTrustedBackgroundRequest(clear, popup, "ext")).toBe(false);
+    expect(isTrustedBackgroundRequest(clear, { id: "ext", url: "https://example.com/" }, "ext")).toBe(false);
 
     expect(isTrustedBackgroundRequest(lookup, popup, "ext")).toBe(true);
     expect(isTrustedBackgroundRequest(lookup, options, "ext")).toBe(false);

@@ -19,6 +19,7 @@ export type BackgroundRequest = Extract<
       | "GET_CONNECTION_STATE"
       | "GET_CLIP_STATUS"
       | "LIST_CLIP_RECORDS"
+      | "CLEAR_CLIP_RECORDS"
       | "SAVE_MEMO";
   }
 >;
@@ -78,6 +79,7 @@ export function parseBackgroundRequest(value: unknown): BackgroundRequest | null
     request.type === "SIGN_OUT" ||
     request.type === "GET_AUTH_USER" ||
     request.type === "LIST_CLIP_RECORDS" ||
+    request.type === "CLEAR_CLIP_RECORDS" ||
     request.type === "SELECT_USEMEMOS_SOURCE" ||
     request.type === "ACTIVATE_USEMEMOS_CONNECTION" ||
     request.type === "DISCONNECT_CONNECTION"
@@ -187,7 +189,8 @@ export function isTrustedBackgroundRequest(request: BackgroundRequest, sender: R
     request.type === "ACTIVATE_USEMEMOS_CONNECTION" ||
     request.type === "CONNECT_DIRECT" ||
     request.type === "DISCONNECT_CONNECTION" ||
-    request.type === "LIST_CLIP_RECORDS"
+    request.type === "LIST_CLIP_RECORDS" ||
+    request.type === "CLEAR_CLIP_RECORDS"
   ) {
     return path === "/src/options/index.html";
   }

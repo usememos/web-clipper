@@ -174,6 +174,11 @@ export async function listClipRecords(): Promise<ClipRecord[]> {
   return Object.values(await readClipRecordStore()).sort((left, right) => right.savedAt - left.savedAt);
 }
 
+/** Forgets the whole history. Queued behind any save still being recorded, so it cannot be undone by one. */
+export async function clearClipRecords(): Promise<void> {
+  await queueStorageMutation(() => browser.storage.local.remove(CLIP_RECORDS_KEY));
+}
+
 const TRACKING_PARAMETERS = new Set(["fbclid", "gclid", "dclid", "msclkid"]);
 
 /** Conservative v1 URL identity: preserve page semantics and remove only known tracking noise. */

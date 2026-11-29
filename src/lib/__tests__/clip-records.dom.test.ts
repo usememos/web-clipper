@@ -5,6 +5,7 @@ import {
   CLIP_RECORDS_MAX_BYTES,
   type ClipConnection,
   type ClipRecord,
+  clearClipRecords,
   findLatestClipStatus,
   fitClipRecords,
   listClipRecords,
@@ -132,6 +133,22 @@ describe("clip records", () => {
       savedAt: 200,
     });
     expect(await findLatestClipStatus({ ...connection, connectionId: "reconnected" }, "https://example.com/post")).not.toBeNull();
+  });
+
+  it("clears the whole history and the popup's saved hint with it", async () => {
+    await recordSuccessfulClip({
+      connection,
+      capture: { sourceUrl: "https://example.com/post", sourceTitle: "Post", imageCount: 0 },
+      recordId: "clip_only",
+      memoContent: "Memo",
+      visibility: "PRIVATE",
+      memoUrl: "https://memos.example.com/m/only",
+    });
+
+    await clearClipRecords();
+
+    expect(await listClipRecords()).toEqual([]);
+    expect(await findLatestClipStatus(connection, "https://example.com/post")).toBeNull();
   });
 
   it("keeps the history within its storage budget as new clips are saved", async () => {

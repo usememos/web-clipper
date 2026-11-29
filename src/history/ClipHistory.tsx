@@ -1,8 +1,9 @@
-import { buttonClasses, Collapsible, Input, Select, Spinner } from "@usememos/ui";
+import { AlertDialog, Button, buttonClasses, Collapsible, Input, Select, Spinner } from "@usememos/ui";
 import { ArrowLeftIcon, ExternalLinkIcon, FileTextIcon, SearchIcon } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import browser from "webextension-polyfill";
 import { AppBrand } from "@/components/app-brand";
+import { Delayed } from "@/components/delayed";
 import type { ClipRecord } from "@/lib/clip-records";
 import { formatDateTime, t, tp } from "@/lib/i18n";
 import { sendBackgroundRequest } from "@/lib/runtime-client";
@@ -141,6 +142,25 @@ export function ClipHistory() {
   const [query, setQuery] = useState("");
   const [destination, setDestination] = useState("all");
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [confirmingClear, setConfirmingClear] = useState(false);
+  const [clearing, setClearing] = useState(false);
+  const [clearFailed, setClearFailed] = useState(false);
+
+  async function clearHistory() {
+    setClearing(true);
+    setClearFailed(false);
+    try {
+      await sendBackgroundRequest({ type: "CLEAR_CLIP_RECORDS" });
+      setRecords([]);
+      setQuery("");
+      setDestination("all");
+      setConfirmingClear(false);
+    } catch {
+      setClearFailed(true);
+    } finally {
+      setClearing(false);
+    }
+  }
 
   useEffect(() => {
     let active = true;
@@ -210,13 +230,43 @@ export function ClipHistory() {
               </Select.Popup>
             </Select.Root>
           ) : null}
+          {records?.length ? (
+            <Button
+              onClick={() => {
+                setClearFailed(false);
+                setConfirmingClear(true);
+              }}
+            >
+              {t("historyClear")}
+            </Button>
+          ) : null}
         </div>
       </div>
 
+      <AlertDialog.Root open={confirmingClear} onOpenChange={(open) => (clearing ? undefined : setConfirmingClear(open))}>
+        <AlertDialog.Popup>
+          <AlertDialog.Title>{t("historyClearTitle")}</AlertDialog.Title>
+          <AlertDialog.Description>{t("historyClearDescription")}</AlertDialog.Description>
+          {clearFailed ? (
+            <p role="alert" className="mu-caption text-mu-danger">
+              {t("historyClearFailed")}
+            </p>
+          ) : null}
+          <AlertDialog.Footer>
+            <AlertDialog.Close render={<Button variant="ghost">{t("commonCancel")}</Button>} />
+            <Button variant="danger" loading={clearing} onClick={() => void clearHistory()}>
+              {t("historyClear")}
+            </Button>
+          </AlertDialog.Footer>
+        </AlertDialog.Popup>
+      </AlertDialog.Root>
+
       {records === null ? (
-        <div className="mu-caption flex min-h-72 flex-1 items-center justify-center gap-2 text-mu-text-secondary">
-          <Spinner label={t("commonLoading")} />
-          {t("commonLoading")}
+        <div className="mu-caption flex min-h-72 flex-1 items-center justify-center gap-2 text-mu-text-secondary" aria-busy="true">
+          <Delayed>
+            <Spinner label={t("commonLoading")} />
+            {t("commonLoading")}
+          </Delayed>
         </div>
       ) : records.length === 0 ? (
         <div className="flex min-h-80 flex-1 flex-col items-center justify-center rounded-mu-xl border border-dashed px-6 text-center">
@@ -235,6 +285,19 @@ export function ClipHistory() {
           <nav
             aria-label={t("historyTitle")}
             className="max-h-80 overflow-y-auto border-b bg-mu-well/10 md:max-h-none md:border-e md:border-b-0"
+            // Arrow keys walk the list and show each clip, as in a mail list; Tab still reaches every row.
+            onKeyDown={(event) => {
+              const step = event.key === "ArrowDown" ? 1 : event.key === "ArrowUp" ? -1 : 0;
+              if (!step && event.key !== "Home" && event.key !== "End") return;
+              const rows = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>("button[data-clip-row]"));
+              const from = rows.indexOf(event.target as HTMLButtonElement);
+              if (from < 0) return;
+              const to =
+                event.key === "Home" ? 0 : event.key === "End" ? rows.length - 1 : Math.min(rows.length - 1, Math.max(0, from + step));
+              event.preventDefault();
+              rows[to]?.focus();
+              rows[to]?.click();
+            }}
           >
             {filtered.map((record) => {
               const active = selected?.id === record.id;
@@ -244,6 +307,7 @@ export function ClipHistory() {
                 <div key={record.id} className="border-b last:border-b-0">
                   <button
                     type="button"
+                    data-clip-row=""
                     onClick={() => setSelectedId(record.id)}
                     className={`relative block w-full border-(length:--mu-control-border-width) px-[calc(var(--mu-space-3)-var(--mu-control-border-width))] py-[calc(var(--mu-space-2)-var(--mu-control-border-width))] text-start mu-focus not-focus-visible:border-transparent hover:bg-mu-hover ${
                       active ? "bg-mu-hover" : ""

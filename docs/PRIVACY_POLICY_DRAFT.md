@@ -58,6 +58,7 @@ Plain text, to be set in the page's own layout.
 > - Remove the saved connection at usememos.com under Settings, Connections.
 > - Revoke the access token in your Memos instance to end its access everywhere.
 > - To delete your usememos.com account, write to [contact address].
+> - Clear the saved-clips list from its page in the clipper.
 > - Removing the extension removes everything it kept in that browser.
 >
 > **Chrome Web Store limited use**

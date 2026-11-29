@@ -12,7 +12,7 @@ import {
 import { clearMemoSaveAttempts, savePopupMemo, saveSelectionClip } from "@/background/memo-save";
 import contentScript from "@/content?script&iife";
 import { isTrustedBackgroundRequest, parseBackgroundRequest, type RuntimeSender } from "@/lib/background-protocol";
-import { findLatestClipStatus, listClipRecords } from "@/lib/clip-records";
+import { clearClipRecords, findLatestClipStatus, listClipRecords } from "@/lib/clip-records";
 import type { ConnectionSource } from "@/lib/connection-config";
 import {
   ClientError,
@@ -127,6 +127,7 @@ browser.runtime.onMessage.addListener((message: unknown, sender: RuntimeSender) 
     })();
   }
   if (req.type === "LIST_CLIP_RECORDS") return listClipRecords();
+  if (req.type === "CLEAR_CLIP_RECORDS") return clearClipRecords();
   if (req.type === "GET_CLIP_STATUS") {
     return (async () => {
       try {

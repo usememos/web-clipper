@@ -6,6 +6,7 @@
 
 - Run nothing in a page until you open the clipper there or save from it. The right-click save now loads its in-page part into the tab you clicked, instead of every page carrying it, and websites can no longer detect that the clipper is installed. Right-click saves also keep their formatting, images, and in-page confirmation on tabs that were open before the clipper was installed or updated.
 - Save a relative link in a selection as its full address, so it still opens from the memo. This applies to selections saved from the popup and from the right-click menu.
+- Clear the saved-clips list from its page, after a confirmation. Your memos stay in Memos.
 - Keep saved clips within a fixed share of the browser's extension storage, so a long history can never block sign-in or saving. When the history outgrows it, the oldest clips keep their title, source, date, and link to the memo, and give up the copy of their text kept in this browser.
 - Keep comments out of the check for a save whose response was lost on Memos 26.11.2 and later, where the memo list includes comments.
 - Verify the API contract against the published 26.11 OpenAPI snapshot.

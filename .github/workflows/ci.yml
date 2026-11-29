@@ -17,9 +17,9 @@ jobs:
       VITE_CLERK_OAUTH_ISSUER: https://clerk.example.com
       VITE_WEB_APP_URL: https://usememos.com
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: pnpm

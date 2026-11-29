@@ -36,11 +36,14 @@ const THEME = {
 export function MemoEditor({
   value,
   onChange,
+  onSubmit,
   label,
   placeholder,
 }: {
   value: string;
   onChange: (markdown: string) => void;
+  /** Mod+Enter or Ctrl+Enter in the editor. */
+  onSubmit?: () => void;
   label: string;
   placeholder: string;
 }) {
@@ -52,6 +55,9 @@ export function MemoEditor({
       <MarkdownEditor
         value={value}
         onChange={onChange}
+        onSubmit={onSubmit}
+        // The popup exists to edit and save this memo, so typing and the save shortcut work at once.
+        autofocus="end"
         placeholder={placeholder}
         attributes={{ "aria-label": label }}
         markdown={MEMO_MARKDOWN}

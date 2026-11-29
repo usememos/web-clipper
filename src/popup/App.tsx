@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import browser from "webextension-polyfill";
 import { AccountBadge } from "@/components/account-badge";
 import { AppBrand } from "@/components/app-brand";
+import { Delayed } from "@/components/delayed";
 import { InlineStatus } from "@/components/inline-status";
 import { describeSaveError, type SaveErrorDetail } from "@/lib/errors";
 import { formatDateTime, t, tp } from "@/lib/i18n";
@@ -22,6 +23,8 @@ const SAVED_AT_FORMAT: Intl.DateTimeFormatOptions = {
   minute: "2-digit",
 };
 const SAVED_CONFIRMATION_MS = 1_400;
+// The editor submits on Mod+Enter and Ctrl+Enter; the hint names the one this platform's users expect.
+const SAVE_SHORTCUT_HINT = /Mac|iPhone|iPad/.test(navigator.platform) ? "⌘↵" : "Ctrl+Enter";
 
 function openOptions() {
   void browser.runtime.openOptionsPage();
@@ -93,7 +96,7 @@ function GatePrompt({
   instanceUrl,
   identity,
 }: {
-  title?: string;
+  title: string;
   body: string;
   learnMore?: { label: string; url: string };
   instanceUrl?: string | null;
@@ -102,15 +105,21 @@ function GatePrompt({
   return (
     <Frame>
       <Header left={identity ? <IdentityBadge identity={identity} /> : <AppBrand />} instanceUrl={instanceUrl} />
-      <div className="flex flex-1 flex-col items-center justify-center gap-2 px-6 text-center">
-        {title ? <p className="mu-label">{title}</p> : null}
-        <p className="mu-body text-mu-text-secondary">{body}</p>
-        {learnMore ? (
-          <Link href={learnMore.url} external className="mu-body">
-            {learnMore.label}
-          </Link>
-        ) : null}
-        <Button variant="primary" className="mt-2 w-full" onClick={openOptions}>
+      {/* ui's empty state: a title that names what is missing, a line that says what to do, and
+          the one action a step under them. */}
+      <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center">
+        <div className="flex flex-col items-center gap-2">
+          <div className="flex flex-col gap-1">
+            <p className="mu-title">{title}</p>
+            <p className="mu-body text-mu-text-secondary">{body}</p>
+          </div>
+          {learnMore ? (
+            <Link href={learnMore.url} external className="mu-body">
+              {learnMore.label}
+            </Link>
+          ) : null}
+        </div>
+        <Button variant="primary" className="w-full" onClick={openOptions}>
           {t("commonOpenSettings")}
         </Button>
       </div>
@@ -262,6 +271,7 @@ function SignedInView({ c, state, blocked }: { c: ClipperState; state: ReadyPopu
       setError(describeSaveError(result.errorKind, state.source, result));
     }
   };
+  const saveDisabled = !!blocked || !!connectionError || c.spaceUnavailable || !c.content.trim();
   const savedAt = c.savedClip ? formatDateTime(c.savedClip.savedAt, SAVED_AT_FORMAT) : "";
   const saveButtonLabel = c.busy
     ? t("commonSaving")
@@ -283,6 +293,9 @@ function SignedInView({ c, state, blocked }: { c: ClipperState; state: ReadyPopu
             clearSavedConfirmation();
             c.setContent(markdown);
             clearRecoverableError();
+          }}
+          onSubmit={() => {
+            if (!saveDisabled && !c.busy && !justSaved) void onSave();
           }}
           placeholder={t("popupEmptyCapturePlaceholder")}
         />
@@ -357,9 +370,10 @@ function SignedInView({ c, state, blocked }: { c: ClipperState; state: ReadyPopu
             loading={c.busy}
             loadingLabel={t("commonSaving")}
             aria-disabled={justSaved || undefined}
-            disabled={!!blocked || !!connectionError || c.spaceUnavailable || !c.content.trim()}
+            aria-keyshortcuts="Meta+Enter Control+Enter"
+            disabled={saveDisabled}
             onClick={justSaved ? undefined : onSave}
-            title={saveButtonLabel}
+            title={justSaved || c.busy ? saveButtonLabel : `${saveButtonLabel} (${SAVE_SHORTCUT_HINT})`}
           >
             <span className="truncate">{saveButtonLabel}</span>
           </Button>
@@ -399,8 +413,10 @@ export function App() {
     return (
       <Frame>
         <Header left={<AppBrand />} />
-        <div className="flex flex-1 items-center justify-center">
-          <Spinner label={t("commonLoading")} />
+        <div className="flex flex-1 items-center justify-center" aria-busy="true">
+          <Delayed>
+            <Spinner label={t("commonLoading")} />
+          </Delayed>
         </div>
       </Frame>
     );
@@ -413,20 +429,10 @@ export function App() {
   }
 
   if (state.status === "signed-out") {
-    return (
-      <Frame>
-        <Header left={<AppBrand />} />
-        <div className="flex flex-1 flex-col items-center justify-center gap-2 px-6 text-center">
-          <p className="mu-body text-mu-text-secondary">{t("popupChooseConnection")}</p>
-          <Button variant="primary" className="mt-2 w-full" onClick={openOptions}>
-            {t("commonOpenSettings")}
-          </Button>
-        </div>
-      </Frame>
-    );
+    return <GatePrompt title={t("optionsConnectToMemos")} body={t("popupChooseConnection")} />;
   }
   if (state.status === "disconnected") {
-    return <GatePrompt body={t("popupConnectToStart")} identity={state.identity} />;
+    return <GatePrompt title={t("popupDisconnected")} body={t("popupConnectToStart")} identity={state.identity} />;
   }
   if (state.status === "unsupported") {
     // errors.ts owns the copy for this condition (the options page renders the same detail);

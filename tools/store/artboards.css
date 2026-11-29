@@ -30,15 +30,15 @@ mark { background: #f6e6b9; color: #3a392f; padding: 3px 0; box-decoration-break
 .selection-source .source-body h2 { margin: 13px 0 16px; font-size: 1.875rem; }
 .selection-source .source-body h2 br { display: none; }
 .selection-source .source-body p { font-size: 1rem; line-height: 1.55; margin: 13px 0; }
-.popup-frame { width: 494px; height: 390px; border-radius: 12px; overflow: hidden; background: white; outline: 1px solid #25272216; box-shadow: 0 22px 54px #262a2320, 0 4px 9px #262a230b; }
-.popup-frame iframe { display: block; border: 0; width: 380px; height: 300px; transform: scale(1.3); transform-origin: top left; }
-.selection-popup { position: absolute; left: 716px; top: 308px; }
+.popup-frame { width: 494px; height: 468px; border-radius: 12px; overflow: hidden; background: white; outline: 1px solid #25272216; box-shadow: 0 22px 54px #262a2320, 0 4px 9px #262a230b; }
+.popup-frame iframe { display: block; border: 0; width: 380px; height: 360px; transform: scale(1.3); transform-origin: top left; }
+.selection-popup { position: absolute; left: 716px; top: 230px; }
 .selection-arrow { position: absolute; left: 652px; top: 465px; color: #969b8f; }
 .selection-arrow svg { width: 40px; height: 40px; }
 .bottom-note { position: absolute; bottom: 37px; left: 66px; font-size: 0.875rem; color: #7c8076; }
 .review .headline { top: 162px; }
-.review-popup-position { position: absolute; left: 602px; top: 232px; }
-.review-popup { width: 589px; height: 465px; }
+.review-popup-position { position: absolute; left: 602px; top: 139px; }
+.review-popup { width: 589px; height: 558px; }
 .review-popup iframe { transform: scale(1.55); }
 .review-note { position: absolute; left: 68px; top: 523px; display: flex; gap: 16px; }
 .review-note p { font-size: 1.125rem; color: #767a70; line-height: 1.6; margin: 0; }
@@ -66,6 +66,6 @@ mark { background: #f6e6b9; color: #3a392f; padding: 3px 0; box-decoration-break
 .compact-source .source-body { padding: 24px 30px; }
 .compact-source .source-body h2 { font-size: 2rem; margin: 17px 0; }
 .compact-source .source-body p { font-size: 1rem; }
-.marquee-popup { position: absolute; top: 211px; left: 939px; }
-.marquee-popup .popup-frame { width: 403px; height: 318px; }
+.marquee-popup { position: absolute; top: 147px; left: 939px; }
+.marquee-popup .popup-frame { width: 403px; height: 382px; }
 .marquee-popup iframe { transform: scale(1.06); }

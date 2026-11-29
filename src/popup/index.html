@@ -5,12 +5,14 @@
     <title>Clip to Memos</title>
     <style>
       /* Fix the popup size before JS runs so Chrome opens it at a stable size (no tiny→large jump).
-         Sized for the single-editor layout: header (44) + editor (flex) + footer row (32) + padding. */
+         Sized for the single-editor layout: header (44) + editor (flex) + footer row (32) + padding,
+         tall enough that the editor keeps several lines beside a save error. tools/store/artboards.css
+         frames the popup at this size. */
       html,
       body,
       #root {
         width: 380px;
-        height: 300px;
+        height: 360px;
         margin: 0;
         overflow: hidden;
       }

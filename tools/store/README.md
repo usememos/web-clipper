@@ -2,7 +2,7 @@
 
 Run `pnpm store:preview`. Open `/tools/store/artboards.html?art=selection` on port 5174. This separate workspace stays out of the shipped extension and does not require OAuth configuration.
 
-The frames import the production `App` and `ClipHistory` components. `ui.tsx` supplies a local browser API fake and the original sample writing in `fixtures.ts`. It does not contact a Memos server or save real data. The person, article, and `.example` destinations are fictional.
+The frames import the production `App` and `ClipHistory` components. `ui.tsx` supplies a local browser API fake and the original sample writing in `fixtures.ts`. It does not contact a Memos server or save real data. The person, article, and `.example` destinations are fictional. `/tools/store/ui.html` is the popup alone; `?view=history` and `?view=options` show those pages, the options page with a sample direct connection, for checking UI changes. On the options page, `?connect=<error kind>` (such as `unsupported-version`, `unauthorized` or `unreachable`) is a first run whose direct connection fails that way. `?account=unsupported`, `invalid` or `error` is a signed-in usememos.com account whose saved destination is in that state. On the popup, `?state=signed-out`, `disconnected`, `unsupported` or `error` (a save the server refuses) shows its other states.
 
 ## Export
 

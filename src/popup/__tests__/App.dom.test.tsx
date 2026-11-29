@@ -13,14 +13,27 @@ vi.mock("@usememos/editor/react", () => ({
   MarkdownEditor: ({
     value,
     onChange,
+    onSubmit,
     placeholder,
     attributes,
   }: {
     value: string;
     onChange: (markdown: string) => void;
+    onSubmit?: (markdown: string) => void;
     placeholder?: string;
     attributes?: Record<string, string>;
-  }) => <textarea {...attributes} value={value} placeholder={placeholder} onChange={(e) => onChange(e.target.value)} />,
+  }) => (
+    <textarea
+      {...attributes}
+      value={value}
+      placeholder={placeholder}
+      onChange={(e) => onChange(e.target.value)}
+      // The real editor submits on Mod+Enter and Ctrl+Enter.
+      onKeyDown={(e) => {
+        if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) onSubmit?.(value);
+      }}
+    />
+  ),
 }));
 
 const capture = {
@@ -66,6 +79,8 @@ describe("App — signed-out", () => {
   it("opens settings so the user can choose a connection method", async () => {
     const { user } = renderWithUser(<App />);
     expect(await screen.findByText(/choose how to connect/i)).toBeInTheDocument();
+    // Every gate names what is missing before it says what to do.
+    expect(screen.getByText("Connect to Memos")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /open settings/i }));
     await waitFor(() => expect(browserMock.runtime.openOptionsPage).toHaveBeenCalled());
   });
@@ -81,6 +96,7 @@ describe("App — signed-in, no connection", () => {
   it("prompts to connect and opens the options page", async () => {
     const { user } = renderWithUser(<App />);
     expect(await screen.findByText(/connect your memos instance to start clipping/i)).toBeInTheDocument();
+    expect(screen.getByText("Memos is disconnected")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /open settings/i }));
     await waitFor(() => expect(browserMock.runtime.openOptionsPage).toHaveBeenCalled());
   });
@@ -278,6 +294,23 @@ describe("App — signed-in, connected", () => {
     );
     expect(await screen.findByRole("button", { name: "Saved to Memos" })).toHaveAttribute("aria-disabled", "true");
     expect(screen.getByRole("link", { name: "Open memo" })).toHaveAttribute("href", "https://memos.example.com/memos/1");
+  });
+
+  it("saves from the editor with Ctrl+Enter, once", async () => {
+    const { user } = renderWithUser(<App />);
+    const saveBtn = await screen.findByRole("button", { name: /save to memos/i });
+    await waitFor(() => expect(saveBtn).toBeEnabled());
+    expect(saveBtn).toHaveAttribute("aria-keyshortcuts", "Meta+Enter Control+Enter");
+
+    await user.click(screen.getByRole("textbox", { name: /memo content/i }));
+    await user.keyboard("{Control>}{Enter}{/Control}");
+
+    expect(await screen.findByRole("button", { name: "Saved to Memos" })).toBeInTheDocument();
+    // The confirmation moment ignores the shortcut, as it ignores presses.
+    await user.keyboard("{Control>}{Enter}{/Control}");
+    expect(
+      browserMock.runtime.sendMessage.mock.calls.filter(([message]) => (message as { type?: string }).type === "SAVE_MEMO"),
+    ).toHaveLength(1);
   });
 
   it("keeps partial image failures visible instead of hiding them in a toast", async () => {

@@ -1,6 +1,6 @@
 # Chrome Web Store listing — Memos Web Clipper
 
-Last updated: 2026-11-28. Version 0.6.1 is published on Chrome and Firefox: both public listings showed 0.6.1, updated 2026-11-01, when checked on 2026-11-28. See [the release record](docs/releases/0.6.1.md) for package hashes and verification. `main` holds unreleased changes that affect this listing; see [Next submission](#next-submission).
+Last updated: 2026-11-29. Version 0.6.1 is published on Chrome and Firefox: both public listings showed 0.6.1, updated 2026-11-01, when checked on 2026-11-28. See [the release record](docs/releases/0.6.1.md) for package hashes and verification. `main` holds unreleased changes that affect this listing; see [Next submission](#next-submission).
 
 ## Store listing
 
@@ -37,11 +37,11 @@ Support: https://github.com/usememos/web-clipper/issues
 | Store icon | 128 × 128 PNG | Ready locally; indigo mark, transparent background | `assets/store/store-icon.png` |
 | Extension icons | 16, 32, 128 px PNG | Updated locally; indigo mark, transparent; no 48 so HiDPI chrome://extensions downsamples the 128 | `public/icons/icon-*.png` |
 | Toolbar icons | 16, 32 px PNG | Updated locally; indigo mark filling the canvas height | `public/icons/action-*.png` |
-| Screenshot 1: selection capture | 1280 × 800 JPEG | On both stores since 2026-10-30; needs a re-export before the next release | `assets/store/screenshot-01-selection.jpg` |
-| Screenshot 2: review and visibility | 1280 × 800 JPEG | On both stores since 2026-10-30; needs a re-export before the next release | `assets/store/screenshot-02-review.jpg` |
-| Screenshot 3: saved clips | 1280 × 800 JPEG | On both stores since 2026-10-30; needs a re-export before the next release | `assets/store/screenshot-03-history.jpg` |
-| Small promo tile | 440 × 280 JPEG | Ready locally | `assets/store/promo-small.jpg` |
-| Marquee promo tile | 1400 × 560 JPEG | On Chrome since 2026-10-30; compare with the refreshed interface before the next release | `assets/store/promo-marquee.jpg` |
+| Screenshot 1: selection capture | 1280 × 800 JPEG | Re-exported 2026-11-29; not yet uploaded. The stores still show the 2026-10-30 export | `assets/store/screenshot-01-selection.jpg` |
+| Screenshot 2: review and visibility | 1280 × 800 JPEG | Re-exported 2026-11-29; not yet uploaded. The stores still show the 2026-10-30 export | `assets/store/screenshot-02-review.jpg` |
+| Screenshot 3: saved clips | 1280 × 800 JPEG | Re-exported 2026-11-29; not yet uploaded. The stores still show the 2026-10-30 export | `assets/store/screenshot-03-history.jpg` |
+| Small promo tile | 440 × 280 JPEG | Re-exported 2026-11-29 in the system font the other images use; not yet uploaded. Chrome still shows the earlier export | `assets/store/promo-small.jpg` |
+| Marquee promo tile | 1400 × 560 JPEG | Re-exported 2026-11-29; not yet uploaded. Chrome still shows the 2026-10-30 export | `assets/store/promo-marquee.jpg` |
 
 Upload screenshots in numbered order. JPEGs are opaque; the icon preserves transparency. [Asset instructions and contact sheet](assets/store/README.md) accompany the exports; `assets/store/store-assets.zip` contains only the six upload assets. The screenshots use the current interface with original sample content and fictional destinations. Editable sources are in [tools/store/](tools/store/README.md).
 
@@ -153,7 +153,7 @@ Versions 0.6.0 and 0.6.1 kept the existing permissions, content security policy,
 The unreleased changes keep the same permissions and host permissions, so the install prompt does not change. What does change for the listing:
 
 - **Content script removed.** The package no longer runs a script on every page and no longer exposes any file to websites. The `activeTab` and `scripting` justifications above describe the new behavior; the dashboard text should match them.
-- **Screenshots.** The refreshed interface changes the popup, the visibility menu, settings, and saved clips. Re-export the three screenshots, compare the marquee tile, and upload what changed.
+- **Screenshots.** The refreshed interface changes the popup, the visibility menu, settings, and saved clips, and the popup is taller. All five images were re-exported on 2026-11-29 and none is uploaded yet. Upload the three screenshots to both stores, and the two promo tiles to Chrome, with the release they show.
 - **Detailed description.** No feature it lists has changed. One sentence could be added to the privacy paragraph: "The clipper does nothing on a page until you open it or choose Save selection to Memos."
 - **Saved-clips history.** Clips beyond the storage budget keep their title, source, date, and memo link, and lose the copy of their text kept in the browser. "Search previous saves" in the description stays accurate for titles and addresses.
 

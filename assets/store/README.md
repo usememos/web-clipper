@@ -1,6 +1,6 @@
 # Chrome Web Store upload assets
 
-Prepared 2026-10-30. Local exports; nothing has been uploaded or published.
+Re-exported 2026-11-29 for the 26.11 interface, the taller popup, and the new visibility names. These files have not been uploaded; the stores still show the 2026-10-30 set.
 
 | Dashboard field | File | Dimensions |
 | --- | --- | --- |

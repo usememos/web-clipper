@@ -6,7 +6,7 @@ The frames import the production `App` and `ClipHistory` components. `ui.tsx` su
 
 ## Export
 
-Wait for the interface and fonts to render. Capture the indicated rectangle from the artboard’s top-left corner as an opaque JPEG. Fixed artboards prevent focus-triggered page scrolling from moving the composition.
+Wait for the interface and fonts to render. Capture the indicated rectangle from the artboard’s top-left corner as an opaque JPEG, at a device scale of 1 and with the light color scheme. The popup’s editor takes focus when it opens: for the selection and marquee images, blur it first so the picture carries no text caret. Fixed artboards prevent focus-triggered page scrolling from moving the composition.
 
 | Query | Rectangle | Output in `assets/store/` |
 | --- | --- | --- |

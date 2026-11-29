@@ -80,14 +80,20 @@
   "popupVisibility": {
     "message": "公開範囲"
   },
-  "popupPrivateDescription": {
-    "message": "自分だけに表示"
+  "audienceHeading": {
+    "message": "誰が閲覧できますか？"
   },
-  "popupProtectedDescription": {
-    "message": "ログイン中のユーザーに表示"
+  "audiencePrivate": {
+    "message": "自分のみ"
   },
-  "popupPublicDescription": {
-    "message": "すべてのユーザーに表示"
+  "audienceSpace": {
+    "message": "スペースのメンバー"
+  },
+  "audienceProtected": {
+    "message": "ログイン中のユーザー"
+  },
+  "audiencePublic": {
+    "message": "すべての人"
   },
   "popupEmptyCapturePlaceholder": {
     "message": "このページから取得できませんでした — ここにメモを入力してください"
@@ -769,7 +775,6 @@
   },
   "errorRateLimitedFixRetry": { "message": "しばらくしてからもう一度お試しください。" },
   "commonSpaceVisibility": { "message": "メンバー" },
-  "popupSpaceDescription": { "message": "このスペースのメンバーに表示" },
   "popupAddToSpace": { "message": "スペースに追加" },
   "popupChooseSpace": { "message": "スペースを選択" },
   "popupRemoveFromSpace": { "message": "$SPACE$ から削除", "placeholders": { "space": { "content": "$1" } } },

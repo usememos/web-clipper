@@ -16,7 +16,7 @@ Wait for the interface and fonts to render. Capture the indicated rectangle from
 | `?art=small` | 440 × 280 | `promo-small.jpg` |
 | `?art=marquee` | 1400 × 560 | `promo-marquee.jpg` |
 
-For the review image, edit the real “Memo content” textbox to the `memoContent` fixture, then open the “Visibility: Private” menu. Wait for the menu to finish opening before capturing. Other views need no interaction.
+For the review image, edit the real “Memo content” textbox to the `memoContent` fixture, then open the “Visibility: Only me” menu. Wait for the menu to finish opening before capturing. Other views need no interaction.
 
 `pnpm brand:generate` writes `assets/store/store-icon.png` alongside `public/icons/icon-128.png`; the two are identical. Refresh `store-assets.zip` afterwards.
 

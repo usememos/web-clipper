@@ -77,14 +77,20 @@
   "popupVisibility": {
     "message": "Sichtbarkeit"
   },
-  "popupPrivateDescription": {
-    "message": "Nur für Sie sichtbar"
+  "audienceHeading": {
+    "message": "Wer kann das sehen?"
   },
-  "popupProtectedDescription": {
-    "message": "Für angemeldete Benutzer sichtbar"
+  "audiencePrivate": {
+    "message": "Nur ich"
   },
-  "popupPublicDescription": {
-    "message": "Für alle sichtbar"
+  "audienceSpace": {
+    "message": "Mitglieder des Bereichs"
+  },
+  "audienceProtected": {
+    "message": "Angemeldete Nutzer"
+  },
+  "audiencePublic": {
+    "message": "Alle"
   },
   "popupEmptyCapturePlaceholder": {
     "message": "Von dieser Seite konnte nichts erfasst werden – schreiben Sie Ihr Memo hier"
@@ -766,7 +772,6 @@
   },
   "errorRateLimitedFixRetry": { "message": "Versuchen Sie es gleich noch einmal." },
   "commonSpaceVisibility": { "message": "Mitglieder" },
-  "popupSpaceDescription": { "message": "Für Mitglieder dieses Spaces sichtbar" },
   "popupAddToSpace": { "message": "Zu Space hinzufügen" },
   "popupChooseSpace": { "message": "Space auswählen" },
   "popupRemoveFromSpace": { "message": "Aus $SPACE$ entfernen", "placeholders": { "space": { "content": "$1" } } },

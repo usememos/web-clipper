@@ -36,6 +36,21 @@
   line-height: 18px;
 }
 
+/* A Space's emoji standing where a line icon would: in the row's icon square, in a Button or a
+   Menu row alike. It is set at the icon size itself. Measured, an emoji's drawing is about as
+   tall as a line icon's in the same square (a 16px emoji draws 13 to 15px tall, a 16px lock
+   15px), so any smaller and it reads as the lesser of the two. */
+@utility space-emoji {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--mu-row-icon);
+  height: var(--mu-row-icon);
+  font-size: var(--mu-row-icon);
+  line-height: 1;
+}
+
 /* The popup sets its own fixed width on its root container; the options page is a full tab. */
 
 @layer base {

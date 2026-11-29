@@ -163,37 +163,38 @@ describe("App — signed-in, connected", () => {
 
     expect(await screen.findByRole("button", { name: "Memosに保存" })).toBeEnabled();
     expect(screen.getByRole("textbox", { name: "メモの内容" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /非公開/ })).toHaveTextContent("非公開");
+    expect(screen.getByRole("button", { name: /自分のみ/ })).toHaveTextContent("自分のみ");
   });
 
   it("displays the selected visibility in title case", async () => {
     renderWithUser(<App />);
 
-    const selector = await screen.findByRole("button", { name: "Visibility: Private" });
-    expect(selector).toHaveTextContent("Private");
+    const selector = await screen.findByRole("button", { name: "Visibility: Only me" });
+    expect(selector).toHaveTextContent("Only me");
     expect(selector).not.toHaveTextContent("PRIVATE");
     expect(selector.querySelector("svg")).toBeInTheDocument();
   });
 
-  it("shows an icon and audience description for every visibility option", async () => {
+  it("lists who can see the memo under one heading, each choice with an icon", async () => {
     const { user } = renderWithUser(<App />);
     await waitFor(() =>
       expect(screen.getByRole<HTMLTextAreaElement>("textbox", { name: /memo content/i }).value).toContain("Captured body"),
     );
-    await user.click(await screen.findByRole("button", { name: "Visibility: Private" }));
+    await user.click(await screen.findByRole("button", { name: "Visibility: Only me" }));
 
-    for (const [label, description] of [
-      ["Private", "Only visible to you"],
-      ["Protected", "Visible to signed-in users"],
-      ["Public", "Visible to everyone"],
-    ]) {
-      const option = await screen.findByRole("menuitemradio", { name: label });
-      expect(option).toHaveAccessibleDescription(description);
+    // Same heading, wording, and order as the audience menu in Memos.
+    expect(await screen.findByRole("group", { name: "Who can see this?" })).toBeInTheDocument();
+    const options = screen.getAllByRole("menuitemradio");
+    expect(options.map((option) => option.textContent)).toEqual(["Only me", "Signed-in users", "Everyone"]);
+    for (const option of options) {
+      // The name says who can see the memo, so no row carries a second line.
+      expect(option).not.toHaveAccessibleDescription();
       expect(option.querySelector("svg")).toBeInTheDocument();
     }
+    expect(screen.getByRole("menuitemradio", { name: "Only me" })).toHaveAttribute("aria-checked", "true");
 
-    await user.click(screen.getByRole("menuitemradio", { name: "Protected" }));
-    expect(screen.getByRole("button", { name: "Visibility: Protected" })).toHaveTextContent("Protected");
+    await user.click(screen.getByRole("menuitemradio", { name: "Signed-in users" }));
+    expect(screen.getByRole("button", { name: "Visibility: Signed-in users" })).toHaveTextContent("Signed-in users");
   });
 
   it("renders from the durable snapshot while live auth reconciliation is still pending", async () => {
@@ -393,27 +394,35 @@ describe("App — Spaces", () => {
 
   it("selects a Space through the submenu, offers Space visibility, and removes it by selecting it again", async () => {
     const { user } = renderWithUser(<App />);
-    await user.click(await screen.findByRole("button", { name: "Visibility: Private" }));
-    expect(screen.queryByRole("menuitemradio", { name: /Members/ })).not.toBeInTheDocument();
+    await user.click(await screen.findByRole("button", { name: "Visibility: Only me" }));
+    expect(screen.queryByRole("menuitemradio", { name: /Space members/ })).not.toBeInTheDocument();
     (await screen.findByRole("menuitem", { name: /Add to space/i })).focus();
     await user.keyboard("{ArrowRight}");
     await waitFor(() => expect(screen.getByRole("menuitem", { name: "Team" })).toHaveFocus());
     await user.keyboard("{Enter}");
-    const trigger = await screen.findByRole("button", { name: "Visibility: Team · Private" });
+    const trigger = await screen.findByRole("button", { name: "Visibility: Team · Only me" });
     expect(trigger).toHaveTextContent("Team");
+    // The Space's emoji is drawn one way: as the trigger's leading icon, with no box of its own…
+    const triggerGlyph = trigger.querySelector(".space-emoji");
+    expect(triggerGlyph).toHaveTextContent("💎");
+    expect(trigger.firstElementChild).toBe(triggerGlyph);
     await user.click(trigger);
-    await user.click(await screen.findByRole("menuitemradio", { name: /Members/ }));
-    await user.click(await screen.findByRole("button", { name: "Visibility: Team · Members" }));
+    // …and the same element in the menu row that names the Space.
+    const rowGlyph = (await screen.findByRole("menuitem", { name: "Team" })).querySelector(".space-emoji");
+    expect(rowGlyph).toHaveTextContent("💎");
+    expect(rowGlyph?.className).toBe(triggerGlyph?.className);
+    await user.click(await screen.findByRole("menuitemradio", { name: /Space members/ }));
+    await user.click(await screen.findByRole("button", { name: "Visibility: Team · Space members" }));
     (await screen.findByRole("menuitem", { name: "Team" })).focus();
     await user.keyboard("{ArrowRight}");
     await waitFor(() => expect(screen.getByRole("menuitem", { name: "Remove from Team" })).toHaveFocus());
     await user.keyboard("{Enter}");
-    expect(await screen.findByRole("button", { name: "Visibility: Private" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Visibility: Only me" })).toBeInTheDocument();
   });
 
   it("opens the Space submenu with the keyboard and returns focus after selection", async () => {
     const { user } = renderWithUser(<App />);
-    const trigger = await screen.findByRole("button", { name: "Visibility: Private" });
+    const trigger = await screen.findByRole("button", { name: "Visibility: Only me" });
     trigger.focus();
     await user.keyboard("{Enter}");
     await screen.findByRole("menu");
@@ -423,7 +432,7 @@ describe("App — Spaces", () => {
     const team = await screen.findByRole("menuitem", { name: "Team" });
     await waitFor(() => expect(team).toHaveFocus());
     await user.keyboard("{Enter}");
-    expect(await screen.findByRole("button", { name: "Visibility: Team · Private" })).toHaveFocus();
+    expect(await screen.findByRole("button", { name: "Visibility: Team · Only me" })).toHaveFocus();
   });
 
   it("opens settings when the Space list reports a rejected token", async () => {
@@ -438,7 +447,7 @@ describe("App — Spaces", () => {
         onOpenSettings={() => void browserMock.runtime.openOptionsPage()}
       />,
     );
-    const trigger = await screen.findByRole("button", { name: "Visibility: Private" });
+    const trigger = await screen.findByRole("button", { name: "Visibility: Only me" });
     act(() => trigger.focus());
     await user.keyboard("{Enter}");
     const submenu = await screen.findByRole("menuitem", { name: /Add to space/i });
@@ -462,7 +471,7 @@ describe("App — Spaces", () => {
       return null;
     });
     const { user } = renderWithUser(<App />);
-    await user.click(await screen.findByRole("button", { name: "Visibility: Private" }));
+    await user.click(await screen.findByRole("button", { name: "Visibility: Only me" }));
     (await screen.findByRole("menuitem", { name: /Add to space/i })).focus();
     await user.keyboard("{ArrowRight}");
     await waitFor(() => expect(screen.getByRole("menuitem", { name: "Couldn’t load Spaces" })).toHaveFocus());

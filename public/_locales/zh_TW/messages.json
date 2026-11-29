@@ -80,14 +80,20 @@
   "popupVisibility": {
     "message": "可見性"
   },
-  "popupPrivateDescription": {
-    "message": "僅自己可見"
+  "audienceHeading": {
+    "message": "誰可以看"
   },
-  "popupProtectedDescription": {
-    "message": "已登入的使用者可見"
+  "audiencePrivate": {
+    "message": "僅自己"
   },
-  "popupPublicDescription": {
-    "message": "所有人皆可見"
+  "audienceSpace": {
+    "message": "空間成員"
+  },
+  "audienceProtected": {
+    "message": "本站登入使用者"
+  },
+  "audiencePublic": {
+    "message": "所有人"
   },
   "popupEmptyCapturePlaceholder": {
     "message": "無法從此頁面擷取內容 — 請在此輸入 memo"
@@ -763,7 +769,6 @@
   },
   "errorRateLimitedFixRetry": { "message": "請稍後重試。" },
   "commonSpaceVisibility": { "message": "成員" },
-  "popupSpaceDescription": { "message": "僅此 Space 的成員可見" },
   "popupAddToSpace": { "message": "加入 Space" },
   "popupChooseSpace": { "message": "選擇 Space" },
   "popupRemoveFromSpace": { "message": "從 $SPACE$ 移除", "placeholders": { "space": { "content": "$1" } } },

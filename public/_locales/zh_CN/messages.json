@@ -80,14 +80,20 @@
   "popupVisibility": {
     "message": "可见性"
   },
-  "popupPrivateDescription": {
-    "message": "仅自己可见"
+  "audienceHeading": {
+    "message": "谁可以看"
   },
-  "popupProtectedDescription": {
-    "message": "对已登录用户可见"
+  "audiencePrivate": {
+    "message": "仅自己"
   },
-  "popupPublicDescription": {
-    "message": "所有人可见"
+  "audienceSpace": {
+    "message": "空间成员"
+  },
+  "audienceProtected": {
+    "message": "本站登录用户"
+  },
+  "audiencePublic": {
+    "message": "所有人"
   },
   "popupEmptyCapturePlaceholder": {
     "message": "无法从此页面获取内容 — 请在此输入 memo"
@@ -763,7 +769,6 @@
   },
   "errorRateLimitedFixRetry": { "message": "请稍后重试。" },
   "commonSpaceVisibility": { "message": "成员" },
-  "popupSpaceDescription": { "message": "仅此 Space 的成员可见" },
   "popupAddToSpace": { "message": "添加到 Space" },
   "popupChooseSpace": { "message": "选择 Space" },
   "popupRemoveFromSpace": { "message": "从 $SPACE$ 移除", "placeholders": { "space": { "content": "$1" } } },

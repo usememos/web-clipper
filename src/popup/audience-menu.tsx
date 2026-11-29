@@ -1,20 +1,21 @@
 import { Button, Menu } from "@usememos/ui";
-import { AstroidIcon, CheckIcon, ChevronDownIcon, EarthIcon, LockIcon, PlusIcon, UserLockIcon, UsersRoundIcon, XIcon } from "lucide-react";
+import { AstroidIcon, CheckIcon, ChevronDownIcon, EarthIcon, LockIcon, PlusIcon, UserLockIcon, UsersIcon, XIcon } from "lucide-react";
 import type { SaveErrorKind } from "@/lib/errors";
 import { t } from "@/lib/i18n";
 import type { SpaceSummary, Visibility } from "@/lib/memos-client";
 
-/** A space's emoji, or the stand-in glyph. In a Menu row ui's `icon` slot sizes it; elsewhere `className` does. */
-function SpaceGlyph({ space, className }: { space?: SpaceSummary; className?: string }) {
-  return space?.icon?.emoji ? <span>{space.icon.emoji}</span> : <AstroidIcon className={className} />;
-}
-
-/** The same glyph boxed for the trigger, where no icon slot holds it. */
-function SpaceMark({ space }: { space?: SpaceSummary }) {
-  return (
-    <span aria-hidden="true" className="flex size-5 shrink-0 items-center justify-center mu-body rounded-mu-sm bg-mu-well">
-      <SpaceGlyph space={space} className="mu-icon-sm text-mu-text-secondary" />
+/**
+ * A Space's emoji, or the stand-in glyph. It is drawn one way everywhere: bare, in the icon
+ * square of the row that holds it, exactly as the audience icon beside it. ui's `icon` slots size
+ * the line icon; `space-emoji` (index.css) sizes the emoji to the same square.
+ */
+function SpaceGlyph({ space }: { space?: SpaceSummary }) {
+  return space?.icon?.emoji ? (
+    <span aria-hidden="true" className="space-emoji">
+      {space.icon.emoji}
     </span>
+  ) : (
+    <AstroidIcon />
   );
 }
 
@@ -41,11 +42,13 @@ export function AudienceMenu({
   onOpenSettings,
   disabled,
 }: Props) {
+  // The same wording, icons, and order as the audience menu in Memos: each choice is named by
+  // who can see the memo, so a row needs no second line to explain it.
   const options = {
-    PRIVATE: { label: t("commonPrivate"), description: t("popupPrivateDescription"), icon: LockIcon },
-    PROTECTED: { label: t("commonProtected"), description: t("popupProtectedDescription"), icon: UsersRoundIcon },
-    PUBLIC: { label: t("commonPublic"), description: t("popupPublicDescription"), icon: EarthIcon },
-    SPACE: { label: t("commonSpaceVisibility"), description: t("popupSpaceDescription"), icon: UserLockIcon },
+    PRIVATE: { label: t("audiencePrivate"), icon: LockIcon },
+    PROTECTED: { label: t("audienceProtected"), icon: UsersIcon },
+    PUBLIC: { label: t("audiencePublic"), icon: EarthIcon },
+    SPACE: { label: t("audienceSpace"), icon: UserLockIcon },
   };
   const selected = options[visibility];
   const SelectedIcon = selected.icon;
@@ -62,34 +65,49 @@ export function AudienceMenu({
 
   return (
     <Menu.Root>
+      {/* The leading glyph and the chevron sit in Button's own icon slots, so ui sets their size,
+          the gap to the label and the tighter padding on an icon side. */}
       <Menu.Trigger
-        render={<Button className="min-w-0 max-w-52 shrink justify-start" disabled={disabled} />}
+        render={
+          <Button
+            variant="ghost"
+            className="min-w-0 max-w-52 shrink justify-start"
+            disabled={disabled}
+            icon={destination ? <SpaceGlyph space={selectedSpace} /> : <SelectedIcon />}
+            iconEnd={<ChevronDownIcon className="mu-icon-sm" />}
+          />
+        }
         title={summary}
         aria-label={t("popupAudienceLabel", [t("popupVisibility"), summary])}
       >
-        {/* Button puts children in one label span; this keeps them on one line. */}
-        <span className="flex min-w-0 items-center gap-1">
-          {destination && (
-            <>
-              <SpaceMark space={selectedSpace} />
-              <span className="min-w-0 truncate">{destination}</span>
-              <span aria-hidden="true" className="text-mu-text-secondary">
-                ·
-              </span>
-            </>
-          )}
-          <SelectedIcon aria-hidden="true" className="mu-icon text-mu-text-secondary" />
-          <span className="shrink-0">{selected.label}</span>
-          <ChevronDownIcon aria-hidden="true" className="mu-icon-sm text-mu-text-secondary" />
-        </span>
+        {destination ? (
+          // Beside the Save button there is not room for a Space's name and a long audience
+          // together, so the name stays whole up to a cap and the audience shortens: its icon
+          // still says which it is, and the title has both in full.
+          <span className="flex min-w-0 items-center gap-1">
+            <span className="max-w-16 shrink-0 truncate">{destination}</span>
+            <span aria-hidden="true" className="text-mu-text-secondary">
+              ·
+            </span>
+            {/* The audience keeps the gap every icon and label have in this row; the dot sits
+                closer to each side, as punctuation between the two. */}
+            <span className="flex min-w-0 items-center gap-(--mu-row-gap)">
+              <SelectedIcon aria-hidden="true" className="mu-icon" />
+              <span className="min-w-0 truncate">{selected.label}</span>
+            </span>
+          </span>
+        ) : (
+          selected.label
+        )}
       </Menu.Trigger>
       <Menu.Popup side="top" align="start" aria-label={t("popupVisibility")}>
         <Menu.RadioGroup value={visibility} onValueChange={(value) => onVisibilityChange(value as Visibility)}>
+          <Menu.GroupLabel>{t("audienceHeading")}</Menu.GroupLabel>
           {values.map((value) => {
             const option = options[value];
             const Icon = option.icon;
             return (
-              <Menu.RadioItem key={value} value={value} closeOnClick label={option.label} icon={<Icon />} description={option.description}>
+              <Menu.RadioItem key={value} value={value} closeOnClick label={option.label} icon={<Icon />}>
                 {option.label}
               </Menu.RadioItem>
             );
@@ -127,16 +145,19 @@ export function AudienceMenu({
                       aria-label={isSelected ? t("popupRemoveFromSpace", name) : name}
                       icon={<SpaceGlyph space={item} />}
                       onClick={() => onSpaceChange(isSelected ? undefined : item.name)}
+                      // The selected Space is its own off switch: a check at rest, an ✕ under the
+                      // pointer or keyboard, and always an ✕ on touch, which has no hover. It sits
+                      // in the row's trailing slot, where the audience rows keep their check.
+                      shortcut={
+                        isSelected ? (
+                          <span aria-hidden="true" className="flex">
+                            <CheckIcon className="mu-icon-sm group-data-highlighted:hidden pointer-coarse:hidden" />
+                            <XIcon className="mu-icon-sm hidden group-data-highlighted:block pointer-coarse:block" />
+                          </span>
+                        ) : undefined
+                      }
                     >
-                      <span className="flex min-w-0 items-center gap-2">
-                        <span className="min-w-0 flex-1 truncate">{name}</span>
-                        {isSelected && (
-                          <>
-                            <CheckIcon aria-hidden="true" className="mu-icon-sm group-data-highlighted:hidden pointer-coarse:hidden" />
-                            <XIcon aria-hidden="true" className="mu-icon-sm hidden group-data-highlighted:block pointer-coarse:block" />
-                          </>
-                        )}
-                      </span>
+                      {name}
                     </Menu.Item>
                   );
                 })}

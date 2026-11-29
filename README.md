@@ -38,7 +38,7 @@ To verify a download on Linux, run `sha256sum --ignore-missing -c SHA256SUMS` in
 - Convert selected text, links, lists, code, and tables to Markdown.
 - Upload selected images as Memos attachments.
 - Review and edit every clip before saving.
-- Save as Private, Protected, or Public.
+- Choose who can see a clip: only you, signed-in users, or everyone.
 - Choose a space and optionally limit visibility to its members on Memos 0.31 or later. The popup remembers your last successful space and visibility for each connection.
 - Customize the clip format with a local template.
 - Quick-save selected text or images from the context menu.

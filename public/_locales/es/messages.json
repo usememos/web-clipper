@@ -77,14 +77,20 @@
   "popupVisibility": {
     "message": "Visibilidad"
   },
-  "popupPrivateDescription": {
-    "message": "Solo visible para ti"
+  "audienceHeading": {
+    "message": "¿Quién puede verlo?"
   },
-  "popupProtectedDescription": {
-    "message": "Visible para usuarios que hayan iniciado sesión"
+  "audiencePrivate": {
+    "message": "Solo yo"
   },
-  "popupPublicDescription": {
-    "message": "Visible para todos"
+  "audienceSpace": {
+    "message": "Miembros del espacio"
+  },
+  "audienceProtected": {
+    "message": "Usuarios con sesión iniciada"
+  },
+  "audiencePublic": {
+    "message": "Todos"
   },
   "popupEmptyCapturePlaceholder": {
     "message": "No se pudo capturar nada de esta página: escriba su nota aquí"
@@ -766,7 +772,6 @@
   },
   "errorRateLimitedFixRetry": { "message": "Inténtelo de nuevo en un momento." },
   "commonSpaceVisibility": { "message": "Miembros" },
-  "popupSpaceDescription": { "message": "Visible para los miembros de este espacio" },
   "popupAddToSpace": { "message": "Añadir a un espacio" },
   "popupChooseSpace": { "message": "Elegir un espacio" },
   "popupRemoveFromSpace": { "message": "Quitar de $SPACE$", "placeholders": { "space": { "content": "$1" } } },

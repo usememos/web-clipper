@@ -1,6 +1,6 @@
 # Chrome Web Store listing — Memos Web Clipper
 
-Last updated: 2026-11-29. Version 0.6.1 is published on Chrome and Firefox: both public listings showed 0.6.1, updated 2026-11-01, when checked on 2026-11-28. See [the release record](docs/releases/0.6.1.md) for package hashes and verification. Version 0.7.0 is prepared locally and not yet submitted; see [Next submission](#next-submission) for what it changes in the listing.
+Last updated: 2026-11-29. Version 0.6.1 is published on Chrome and Firefox: both public listings showed 0.6.1, updated 2026-11-01, when checked on 2026-11-28. See [the release record](docs/releases/0.6.1.md) for package hashes and verification. Version 0.7.0 is prepared locally and not yet submitted; see [its release record](docs/releases/0.7.0.md) for package hashes and verification, and [Next submission](#next-submission) for what it changes in the listing.
 
 ## Store listing
 

@@ -109,7 +109,7 @@ describe("content script — CLEAR_SELECTION", () => {
 
 describe("content script — GET_SELECTION", () => {
   it("parses selected markup inertly and resolves relative image attachments", async () => {
-    document.body.innerHTML = '<p>Hello<script>window.bad = true</script><img src="/clip.png" alt="clip"></p>';
+    document.body.innerHTML = '<p>Hello <a href="/guide">guide</a><script>window.bad = true</script><img src="/clip.png" alt="clip"></p>';
     const range = document.createRange();
     range.selectNodeContents(document.querySelector("p")!);
     window.getSelection()?.addRange(range);
@@ -121,6 +121,8 @@ describe("content script — GET_SELECTION", () => {
 
     expect(result.markdown).toContain("Hello");
     expect(result.markdown).not.toContain("window.bad");
+    // A relative link is saved as the URL the page resolves it to, so it still works in Memos.
+    expect(result.markdown).toContain(`[guide](${new URL("/guide", document.baseURI).href})`);
     expect(result.images).toEqual([new URL("/clip.png", document.baseURI).href]);
   });
 });

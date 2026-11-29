@@ -50,8 +50,8 @@ async function withTimeout<T>(promise: Promise<T>, timeoutMs: number): Promise<T
 
 /**
  * Runs INSIDE the page via scripting.executeScript, so it must be fully self-contained (Chrome
- * serializes the function; it can't reference imports). Injected fresh on every popup open, it
- * works even when the tab's content script is stale (tab opened before an extension update).
+ * serializes the function; it can't reference imports). Injected fresh on every popup open, so
+ * it also works on tabs opened before the extension was installed or updated.
  */
 function capturePage(maxDocumentHtmlChars: number): CapturePayload {
   const selection = window.getSelection();
@@ -107,6 +107,16 @@ function capturePage(maxDocumentHtmlChars: number): CapturePayload {
     const imgs = Array.from(container.querySelectorAll("img"));
     images = imgs.map((img) => img.src).filter((src) => /^(https?|data):/i.test(src));
     for (const img of imgs) img.remove();
+    // Relative links leave absolute too: the popup converts this HTML in the extension's own
+    // origin, where they would no longer point at the page. Absolute ones are left as written.
+    // (`new URL` in a try, not `URL.canParse`: older browsers this still runs in lack the latter.)
+    for (const link of container.querySelectorAll<HTMLAnchorElement>("a[href]")) {
+      try {
+        new URL(link.getAttribute("href") ?? "");
+      } catch {
+        link.setAttribute("href", link.href);
+      }
+    }
     selectionHtml = container.innerHTML;
   }
   const normalized = (value: string | null | undefined) => value?.replace(/\s+/g, " ").trim() || undefined;

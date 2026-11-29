@@ -26,6 +26,20 @@ describe("selectionToHtml", () => {
     expect(selectionToHtml(sel)).toBe('<a href="https://example.com"><em>this</em></a>');
   });
 
+  it("makes relative links absolute against the page", () => {
+    document.body.innerHTML = '<p id="p">See <a href="/guide">the guide</a>, <a href="#notes">the notes</a> and <a>an anchor</a>.</p>';
+    const range = document.createRange();
+    range.selectNodeContents(document.getElementById("p")!);
+    const sel = window.getSelection()!;
+    sel.removeAllRanges();
+    sel.addRange(range);
+
+    const html = selectionToHtml(sel);
+    expect(html).toContain(`<a href="${new URL("/guide", document.baseURI).href}">the guide</a>`);
+    expect(html).toContain(`<a href="${new URL("#notes", document.baseURI).href}">the notes</a>`);
+    expect(html).toContain("<a>an anchor</a>");
+  });
+
   it("returns empty string when nothing is selected", () => {
     window.getSelection()!.removeAllRanges();
     expect(selectionToHtml(window.getSelection())).toBe("");

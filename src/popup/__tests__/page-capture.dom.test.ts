@@ -66,6 +66,22 @@ describe("usePageCapture", () => {
     expect(result.current?.fallbackReason).toBe("no-article");
   });
 
+  it("saves a selected relative link as the URL the page resolves it to", async () => {
+    document.body.innerHTML = '<p id="p">Read <a href="/guide">the guide</a> first.</p>';
+    const range = document.createRange();
+    range.selectNodeContents(document.getElementById("p")!);
+    window.getSelection()?.removeAllRanges();
+    window.getSelection()?.addRange(range);
+    browserMock.scripting.executeScript.mockImplementation(async (options: unknown) => {
+      const { func, args } = options as { func: (...a: unknown[]) => unknown; args?: unknown[] };
+      return [{ result: func(...(args ?? [])) }];
+    });
+
+    const { result } = renderHook(() => usePageCapture());
+    await waitFor(() => expect(result.current).not.toBeNull());
+    expect(result.current?.selectionMarkdown).toBe(`Read [the guide](${new URL("/guide", document.baseURI).href}) first.`);
+  });
+
   it("returns a link fallback when page injection exceeds its time budget", async () => {
     vi.useFakeTimers();
     browserMock.scripting.executeScript.mockImplementation(() => new Promise(() => {}));

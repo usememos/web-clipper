@@ -1,6 +1,6 @@
 # Chrome Web Store listing — Memos Web Clipper
 
-Last updated: 2026-11-29. Version 0.6.1 is published on Chrome and Firefox: both public listings showed 0.6.1, updated 2026-11-01, when checked on 2026-11-28. See [the release record](docs/releases/0.6.1.md) for package hashes and verification. `main` holds unreleased changes that affect this listing; see [Next submission](#next-submission).
+Last updated: 2026-11-29. Version 0.6.1 is published on Chrome and Firefox: both public listings showed 0.6.1, updated 2026-11-01, when checked on 2026-11-28. See [the release record](docs/releases/0.6.1.md) for package hashes and verification. Version 0.7.0 is prepared locally and not yet submitted; see [Next submission](#next-submission) for what it changes in the listing.
 
 ## Store listing
 
@@ -140,7 +140,7 @@ The policy covers self-hosted Memos and the usememos.com website. It does not me
 
 | Version | Date | Changes | Status |
 | --- | --- | --- | --- |
-| Unreleased | — | Nothing runs on a page until the user opens the clipper there or saves from it, and websites can no longer detect the extension; a right-click save keeps its formatting, images, and confirmation on tabs opened before install or update; relative links in a selection are saved as full addresses; saved-clip history is held to a fixed share of browser storage; refreshed interface from the Memos 26.11 design system; Memos Markdown editor 26.11.7 | Not submitted |
+| 0.7.0 | 2026-11-29 | Nothing runs on a page until the user opens the clipper there or saves from it, and websites can no longer detect the extension; a right-click save keeps its formatting, images, and confirmation on tabs opened before install or update; visibility choices named by who can see the memo, as in Memos; save with Ctrl+Enter from the popup and the template editor; clear saved clips, and move through them with the arrow keys; direct connection listed first, accepting a bare host, with failures that offer their fix as a button, and a disconnect confirmed in a dialog; relative links in a selection saved as full addresses; saved-clip history held to a fixed share of browser storage; taller popup and the refreshed interface from the Memos 26.11 design system; Memos Markdown editor 26.11.7 | Prepared locally; not submitted |
 | 0.6.1 | 2026-11-01 | Explain saves that Memos 26.10 refuses for a usage limit, naming the memo size against the per-memo limit or the memo count limit, and say how long to wait when rate limited, in all nine languages; Memos Markdown editor 26.10.30 | Chrome published; Firefox approved/live |
 | 0.6.0 | 2026-10-30 | Edit clips in the Memos Markdown editor; templates control quotation (`> {{content}}` quotes, `{{content}}` keeps the original Markdown) in all nine languages; popup, settings, saved clips, and the in-page notice rebuilt on the shared Memos design system; refreshed screenshots and marquee tile | Chrome published; Firefox approved/live |
 | 0.5.3 | 2026-10-21 | Preserve confirmed HTTP connections in Firefox; show a non-blocking amber HTTP warning with clearer copy in all nine languages | Chrome published; Firefox approved/live |
@@ -150,10 +150,11 @@ Versions 0.6.0 and 0.6.1 kept the existing permissions, content security policy,
 
 ## Next submission
 
-The unreleased changes keep the same permissions and host permissions, so the install prompt does not change. What does change for the listing:
+Version 0.7.0 keeps the same permissions and host permissions, so the install prompt does not change. What does change for the listing:
 
 - **Content script removed.** The package no longer runs a script on every page and no longer exposes any file to websites. The `activeTab` and `scripting` justifications above describe the new behavior; the dashboard text should match them.
 - **Screenshots.** The refreshed interface changes the popup, the visibility menu, settings, and saved clips, and the popup is taller. All five images were re-exported on 2026-11-29 and none is uploaded yet. Upload the three screenshots to both stores, and the two promo tiles to Chrome, with the release they show.
+- **Data disclosure and privacy policy.** File the answers under [Dashboard answers to file](#dashboard-answers-to-file), and publish the clipper section of the privacy policy, before submitting. See [Known issues](#known-issues).
 - **Detailed description.** No feature it lists has changed. One sentence could be added to the privacy paragraph: "The clipper does nothing on a page until you open it or choose Save selection to Memos."
 - **Saved-clips history.** Clips beyond the storage budget keep their title, source, date, and memo link, and lose the copy of their text kept in the browser. "Search previous saves" in the description stays accurate for titles and addresses.
 

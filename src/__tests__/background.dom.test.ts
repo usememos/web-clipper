@@ -46,6 +46,9 @@ vi.mock("@/auth/oauth-session", () => ({
   }),
 }));
 
+// The build resolves this import to the self-contained script's path inside the package.
+vi.mock("@/content?script&iife", () => ({ default: "src/content.js" }));
+
 const memos = (extra: Record<string, unknown> = {}) => ({
   memos: { instanceUrl: testCreds.instanceUrl, accessToken: testCreds.accessToken, ...extra },
 });
@@ -988,6 +991,16 @@ describe("background — context menu quick save", () => {
     expect(body.content).toContain("clip me");
     expect(body.content).toContain("https://example.com/post");
     expect(body.content).toContain("#local-template");
+    // Nothing runs in the page until the click: the in-page script is injected into that tab only.
+    expect(browserMock.scripting.executeScript).toHaveBeenCalledTimes(1);
+    expect(browserMock.scripting.executeScript).toHaveBeenCalledWith({
+      target: { tabId: 5 },
+      files: ["src/content.js"],
+      injectImmediately: true,
+    });
+    expect(browserMock.scripting.executeScript.mock.invocationCallOrder[0]).toBeLessThan(
+      browserMock.tabs.sendMessage.mock.invocationCallOrder[0]!,
+    );
     // After a successful save, the page selection is cleared and an in-page toast is shown.
     expect(browserMock.tabs.sendMessage).toHaveBeenCalledWith(5, { type: "CLEAR_SELECTION" });
     expect(browserMock.tabs.sendMessage).toHaveBeenCalledWith(5, {
@@ -1020,6 +1033,20 @@ describe("background — context menu quick save", () => {
     const body = JSON.parse(fetchMock.mock.calls[0]![1].body);
     const expected = quoted ? "> ## Heading\n>\n> - Item\n>\n> > Original quote\n>\n> ```\n> code\n> ```" : markdown;
     expect(body.content).toBe(template === null ? `${expected}\n\n[Post](https://example.com/post)` : expected);
+    vi.unstubAllGlobals();
+  });
+
+  it("page that refuses injection → saves the plain selection text and signals with the badge only", async () => {
+    ready();
+    browserMock.scripting.executeScript.mockRejectedValue(new Error("Cannot access a chrome:// URL"));
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse({ name: "memos/7", uid: "xy" }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await click();
+
+    expect(JSON.parse(fetchMock.mock.calls[0]![1].body).content).toContain("clip me");
+    expect(browserMock.action.setBadgeText).toHaveBeenCalledWith({ text: "✓" });
+    expect(browserMock.tabs.sendMessage).not.toHaveBeenCalled();
     vi.unstubAllGlobals();
   });
 
@@ -1142,12 +1169,17 @@ describe("background — context menu quick save", () => {
       ([u, init]) => String(u).endsWith("/api/memos") && (init as { method: string }).method === "POST",
     );
     expect(JSON.parse((memoPost![1] as { body: string }).body).attachments).toEqual([{ name: "attachments/9" }]);
+    // A bare image never asks the page for a selection, but its toast still needs the script.
+    expect(browserMock.scripting.executeScript).toHaveBeenCalledWith(expect.objectContaining({ target: { tabId: 5 } }));
+    expect(browserMock.tabs.sendMessage).not.toHaveBeenCalledWith(5, { type: "GET_SELECTION" });
+    expect(browserMock.tabs.sendMessage).toHaveBeenCalledWith(5, expect.objectContaining({ type: "SHOW_SAVE_RESULT", ok: true }));
     vi.unstubAllGlobals();
   });
 
   it("does nothing without a text selection", async () => {
     ready();
     await browserMock.contextMenus.onClicked.emit({ menuItemId: "save-selection" }, { id: 5, title: "T" });
+    expect(browserMock.scripting.executeScript).not.toHaveBeenCalled();
     expect(browserMock.action.setBadgeText).not.toHaveBeenCalled();
     expect(browserMock.runtime.openOptionsPage).not.toHaveBeenCalled();
   });

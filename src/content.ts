@@ -3,9 +3,10 @@ import browser from "webextension-polyfill";
 import { selectionToHtml } from "@/lib/capture";
 import type { Request, SelectionClip } from "@/lib/messages";
 
-// The popup's capture doesn't go through this script — it injects its own function via
-// scripting.executeScript so it works even when this script is stale (pre-update tabs).
-// This script serves the context-menu flow: selection→markdown, clearing, and the save toast.
+// The in-page half of the context-menu flow: selection→markdown, clearing, and the save toast.
+// It is not a declared content script. The background injects it into the clicked tab on each
+// context-menu save (see injectContentScript), built as one self-contained file, so no page
+// carries it until the user asks. The popup's capture injects its own function instead.
 
 /**
  * Renders the current selection for a context-menu save. Images are pulled out (as absolute URLs,
@@ -32,8 +33,8 @@ async function clipSelection(): Promise<SelectionClip> {
     })
     .filter((src) => /^(https?|data):/i.test(src));
   for (const img of imgs) img.remove();
-  // Turndown is loaded lazily: this script runs on every page, but markdown conversion is only
-  // needed on the rare context-menu save — keep the per-page cost to this thin shell.
+  // The build inlines this import; importing it here still keeps Turndown from being set up
+  // for a bare-image save, which never converts a selection.
   const { htmlToMarkdown } = await import("@/lib/format");
   // Same {{description}} source as the popup capture, so both paths compose identically.
   const normalized = (value: string | null | undefined) => value?.replace(/\s+/g, " ").trim() || undefined;
@@ -132,7 +133,7 @@ function showSaveToast({
   );
 }
 
-browser.runtime.onMessage.addListener((message: unknown) => {
+function onMessage(message: unknown): Promise<SelectionClip> | undefined {
   const req = message as Request;
   if (req?.type === "GET_SELECTION") {
     return clipSelection();
@@ -148,4 +149,23 @@ browser.runtime.onMessage.addListener((message: unknown) => {
     return undefined;
   }
   return undefined;
-});
+}
+
+// Every context-menu save injects this file again into the same isolated world. Retire the run
+// before this one so a message is answered once and an earlier toast doesn't outlive its
+// replacement. The earlier run may belong to a version that has since been updated away, whose
+// extension APIs now throw.
+const INSTANCE_KEY = "__memosWebClipperContent";
+const scope = globalThis as typeof globalThis & { [INSTANCE_KEY]?: { dispose: () => void } };
+try {
+  scope[INSTANCE_KEY]?.dispose();
+} catch {
+  // An orphaned run can no longer receive messages, so there is nothing left to retire.
+}
+scope[INSTANCE_KEY] = {
+  dispose: () => {
+    toastHost?.remove();
+    browser.runtime.onMessage.removeListener(onMessage);
+  },
+};
+browser.runtime.onMessage.addListener(onMessage);

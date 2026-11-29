@@ -10,6 +10,7 @@ import {
   verifyAndActivateUseMemosConnection,
 } from "@/background/connection-source";
 import { clearMemoSaveAttempts, savePopupMemo, saveSelectionClip } from "@/background/memo-save";
+import contentScript from "@/content?script&iife";
 import { isTrustedBackgroundRequest, parseBackgroundRequest, type RuntimeSender } from "@/lib/background-protocol";
 import { findLatestClipStatus, listClipRecords } from "@/lib/clip-records";
 import type { ConnectionSource } from "@/lib/connection-config";
@@ -236,8 +237,27 @@ browser.storage.onChanged.addListener((changes, areaName) => {
   return localizeBrowserUi();
 });
 
-/** After a save, drop the page's selection/focus (best-effort; no-op on pages without the content script). */
-async function clearTabSelection(tabId: number | undefined): Promise<void> {
+/**
+ * Loads the in-page half of the context-menu flow (src/content.ts) into the clicked tab. No page
+ * carries it beforehand: the menu click is the user's request, and it grants activeTab for this
+ * tab. Resolves to the tab once the script can take messages, or to undefined where there is no
+ * tab or the browser refuses injection (chrome://, the Web Store, a PDF viewer); the save then
+ * falls back to plain selection text and the toolbar badge.
+ */
+async function injectContentScript(tabId: number | undefined): Promise<number | undefined> {
+  if (tabId === undefined) return undefined;
+  try {
+    // The click proves the document exists, so don't wait for a slow page to reach idle.
+    await browser.scripting.executeScript({ target: { tabId }, files: [contentScript], injectImmediately: true });
+    return tabId;
+  } catch {
+    return undefined;
+  }
+}
+
+/** After a save, drop the page's selection/focus (best-effort; no-op where injection was refused). */
+async function clearTabSelection(scriptTab: Promise<number | undefined>): Promise<void> {
+  const tabId = await scriptTab;
   if (tabId === undefined) return;
   const clear: Request = { type: "CLEAR_SELECTION" };
   await browser.tabs.sendMessage(tabId, clear).catch(() => {});
@@ -249,8 +269,13 @@ function saveSuccessTitle(failedImages?: number): string {
   return tp("contextSavePartial", failedImages);
 }
 
-/** In-page toast with the save outcome (best-effort; the toolbar badge is the fallback on pages without the content script). */
-async function showSaveResultInTab(tabId: number | undefined, result: SaveResult, source?: "direct" | "usememos"): Promise<void> {
+/** In-page toast with the save outcome (best-effort; the toolbar badge is the fallback where injection was refused). */
+async function showSaveResultInTab(
+  scriptTab: Promise<number | undefined>,
+  result: SaveResult,
+  source?: "direct" | "usememos",
+): Promise<void> {
+  const tabId = await scriptTab;
   if (tabId === undefined) return;
   await localeReady;
   // The in-page toast has no buttons, so the fix rides along in the text ("… — Sign in and reconnect.").
@@ -280,20 +305,22 @@ async function showSaveResultInTab(tabId: number | undefined, result: SaveResult
  * Renders the selection for saving. The content script (which has a DOM — the service worker does
  * not) converts the selection to markdown and extracts its image URLs, so a text+image selection
  * keeps its text and carries the images as real attachments. Falls back to Chrome's plain
- * `info.selectionText` (no images) when the content script isn't reachable.
+ * `info.selectionText` (no images) when the content script can't be injected or doesn't answer.
  */
-async function getSelectionClip(tabId: number | undefined, fallbackText: string): Promise<SelectionClip> {
-  if (tabId !== undefined) {
-    try {
-      const get: Request = { type: "GET_SELECTION" };
-      const clip = (await Promise.race([
-        browser.tabs.sendMessage(tabId, get),
-        new Promise<undefined>((resolve) => setTimeout(resolve, 2_000)),
-      ])) as SelectionClip | undefined;
-      if (clip?.markdown) return clip;
-    } catch {
-      // No content script here — fall through to the plain text Chrome already handed us.
-    }
+async function getSelectionClip(scriptTab: Promise<number | undefined>, fallbackText: string): Promise<SelectionClip> {
+  try {
+    const get: Request = { type: "GET_SELECTION" };
+    const ask = async () => {
+      const tabId = await scriptTab;
+      return tabId === undefined ? undefined : browser.tabs.sendMessage(tabId, get);
+    };
+    // One budget covers the injection and the round-trip.
+    const clip = (await Promise.race([ask(), new Promise<undefined>((resolve) => setTimeout(resolve, 2_000))])) as
+      | SelectionClip
+      | undefined;
+    if (clip?.markdown) return clip;
+  } catch {
+    // The script didn't answer — fall through to the plain text Chrome already handed us.
   }
   return { markdown: fallbackText, images: [] };
 }
@@ -307,14 +334,16 @@ browser.contextMenus.onClicked.addListener(async (info, tab) => {
   const isImage = Boolean(info.srcUrl) && !selectionText;
   if (!isImage && !selectionText) return;
 
-  // Start rendering the clip immediately — it only needs the tab, not the auth/version gate,
-  // and its content-script round-trip (up to 2s) is the slow part of a quick-save. When the
-  // gate fails below, the one wasted GET_SELECTION message is harmless. (getSelectionClip
-  // never rejects, so an early gate return can't leave an unhandled rejection.)
+  // Inject and start rendering the clip immediately — both only need the tab, not the
+  // auth/version gate, and the content-script round-trip (up to 2s) is the slow part of a
+  // quick-save. When the gate fails below, the idle script and the one wasted GET_SELECTION
+  // message are harmless. (Neither promise rejects, so an early gate return can't leave an
+  // unhandled rejection.)
+  const scriptTab = injectContentScript(tab?.id);
   const clipPromise =
     isImage && info.srcUrl
       ? Promise.resolve({ markdown: "", images: [info.srcUrl] }) // a bare image is just a clip with one image
-      : getSelectionClip(tab?.id, selectionText ?? "");
+      : getSelectionClip(scriptTab, selectionText ?? "");
 
   // The item follows the same gate as the popup. When a setup gate isn't met we open the place
   // that resolves it (opening the tab is the feedback).
@@ -352,9 +381,9 @@ browser.contextMenus.onClicked.addListener(async (info, tab) => {
   }
   // The three outcome signals are independent — badge, selection cleanup, and in-page toast.
   await Promise.all([
-    result.ok ? clearTabSelection(tab?.id) : Promise.resolve(),
+    result.ok ? clearTabSelection(scriptTab) : Promise.resolve(),
     result.ok ? flashBadge("✓", BADGE_SUCCESS) : flashBadge("!", BADGE_DANGER),
-    showSaveResultInTab(tab?.id, result, source),
+    showSaveResultInTab(scriptTab, result, source),
   ]);
 });
 

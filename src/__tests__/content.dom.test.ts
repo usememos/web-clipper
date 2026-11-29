@@ -55,6 +55,26 @@ describe("content script — SHOW_SAVE_RESULT", () => {
   });
 });
 
+describe("content script — repeated injection", () => {
+  it("retires the previous run so a second save answers once and leaves one toast", async () => {
+    await browserMock.runtime.onMessage.emitFirst({ type: "SHOW_SAVE_RESULT", ok: true, title: "First save" });
+    const listenersBefore = browserMock.runtime.onMessage.listeners.size;
+
+    // The background injects the file again on every context-menu save; a query string makes
+    // the module run a second time here, as a second injection does in the page.
+    const reinjected = "@/content?reinjected";
+    await import(/* @vite-ignore */ reinjected);
+
+    expect(browserMock.runtime.onMessage.listeners.size).toBe(listenersBefore);
+    expect(document.querySelector("div[style*='2147483647']")).toBeNull();
+
+    await browserMock.runtime.onMessage.emit({ type: "SHOW_SAVE_RESULT", ok: true, title: "Second save" });
+    const hosts = document.querySelectorAll("div[style*='2147483647']");
+    expect(hosts.length).toBe(1);
+    expect((hosts[0] as HTMLElement).shadowRoot?.textContent).toContain("Second save");
+  });
+});
+
 describe("content script — toast theme", () => {
   it.each([
     [true, "dark"],

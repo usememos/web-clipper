@@ -36,12 +36,13 @@ export default defineManifest({
   // Firefox's default MV3 policy upgrades HTTP to HTTPS, even after the user confirms
   // a direct HTTP connection. Keep scripts local without upgrading instance requests.
   content_security_policy: { extension_pages: "script-src 'self'; object-src 'self';" },
-  // "scripting": the popup captures the page's selection via executeScript so it works even on
-  // tabs whose content script is stale (opened before the extension was installed or updated).
+  // "scripting" + "activeTab": nothing runs in a page until the user opens the popup or picks the
+  // context-menu item. Both then inject into that one tab via executeScript, which also reaches
+  // tabs opened before the extension was installed or updated. With no declared content script
+  // the build emits no web_accessible_resources, so a page cannot probe for the extension.
   permissions: ["storage", "identity", "contextMenus", "activeTab", "scripting"],
   // Broad host access is required: the clipper reads arbitrary instance origins and, when saving
   // an image via the context menu, downloads image bytes from arbitrary CDNs — neither can be
   // prompted for from a context-menu click. Covers usememos.com, the OAuth issuer, and localhost.
   host_permissions: ["https://*/*", "http://*/*"],
-  content_scripts: [{ matches: ["<all_urls>"], js: ["src/content.ts"], run_at: "document_idle" }],
 });

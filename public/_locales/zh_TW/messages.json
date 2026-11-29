@@ -254,6 +254,10 @@
   "historyEmptyDescription": { "message": "使用擴充功能儲存網頁後，它會顯示在這裡。" },
   "historyNoResults": { "message": "沒有符合搜尋條件的儲存記錄。" },
   "historyTextTrimmed": { "message": "這個瀏覽器不再保留這筆記錄的內文。開啟 Memo 即可查看。" },
+  "historyClear": { "message": "清除儲存記錄" },
+  "historyClearTitle": { "message": "清除全部儲存記錄？" },
+  "historyClearDescription": { "message": "清單會從這個瀏覽器中刪除，且無法復原。Memos 中的 Memo 不受影響。" },
+  "historyClearFailed": { "message": "無法清除儲存記錄，請再試一次。" },
   "optionsClipTemplate": {
     "message": "剪藏範本"
   },
@@ -400,11 +404,17 @@
   "optionsChangeConnection": {
     "message": "變更連線"
   },
+  "optionsKeepConnection": {
+    "message": "保留目前連線"
+  },
   "optionsDisconnect": {
     "message": "中斷連線"
   },
-  "optionsDisconnectConfirm": {
-    "message": "要中斷此瀏覽器與 Memos 的連線嗎？這不會撤銷 Memos 伺服器上的直接連線權杖。"
+  "optionsDisconnectTitle": {
+    "message": "要中斷此瀏覽器與 Memos 的連線嗎？"
+  },
+  "optionsDisconnectBody": {
+    "message": "這不會撤銷 Memos 伺服器上的直接連線權杖。"
   },
   "optionsConnectedToHost": {
     "message": "已連線 · 剪藏到 $HOST$",

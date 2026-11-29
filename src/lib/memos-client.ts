@@ -30,6 +30,18 @@ export function normalizeInstanceUrl(instanceUrl: string): string {
   return instanceUrl.replace(/\/+$/, "");
 }
 
+/**
+ * What a person types for an instance, made into an address: a bare host gets `https://`, or
+ * `http://` when it is this machine, where TLS is rare and plain HTTP needs no confirmation.
+ * Anything that already names a scheme is left as typed.
+ */
+export function completeInstanceUrl(input: string): string {
+  const value = input.trim();
+  if (!value || /^[a-z][a-z0-9+.-]*:\/\//i.test(value)) return value;
+  const loopback = /^(localhost|127(\.\d{1,3}){3}|\[::1\])(:\d+)?(\/|$)/i.test(value);
+  return `${loopback ? "http" : "https"}://${value}`;
+}
+
 export function isValidInstanceUrl(instanceUrl: string): boolean {
   try {
     const url = new URL(instanceUrl);

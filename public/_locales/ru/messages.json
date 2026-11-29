@@ -161,6 +161,10 @@
   "historyEmptyDescription": { "message": "Сохраните веб-страницу с помощью расширения, и она появится здесь." },
   "historyNoResults": { "message": "Сохранённых материалов, соответствующих запросу, не найдено." },
   "historyTextTrimmed": { "message": "Текст этого материала больше не хранится в этом браузере. Откройте заметку, чтобы прочитать его." },
+  "historyClear": { "message": "Очистить сохранённые материалы" },
+  "historyClearTitle": { "message": "Очистить все сохранённые материалы?" },
+  "historyClearDescription": { "message": "Список будет удалён из этого браузера, и это нельзя отменить. Ваши заметки останутся в Memos." },
+  "historyClearFailed": { "message": "Не удалось очистить сохранённые материалы. Повторите попытку." },
 
   "optionsClipTemplate": { "message": "Шаблон сохранения" },
   "optionsTemplateLocked": {
@@ -233,8 +237,10 @@
   "optionsTokenSaved": { "message": "Токен доступа сохранён в этом браузере." },
   "optionsCheckConnection": { "message": "Проверить подключение" },
   "optionsChangeConnection": { "message": "Изменить подключение" },
+  "optionsKeepConnection": { "message": "Оставить текущее подключение" },
   "optionsDisconnect": { "message": "Отключить" },
-  "optionsDisconnectConfirm": { "message": "Отключить этот браузер от Memos? Прямой токен на сервере Memos при этом не будет отозван." },
+  "optionsDisconnectTitle": { "message": "Отключить этот браузер от Memos?" },
+  "optionsDisconnectBody": { "message": "Прямой токен на сервере Memos при этом не будет отозван." },
   "optionsConnectedToHost": {
     "message": "Подключено · сохранение на $HOST$",
     "placeholders": { "host": { "content": "$1", "example": "memos.example.com" } }

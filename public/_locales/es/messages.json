@@ -251,6 +251,10 @@
   "historyEmptyDescription": { "message": "Guarda una página web con el clipper y aparecerá aquí." },
   "historyNoResults": { "message": "Ningún clip guardado coincide con tu búsqueda." },
   "historyTextTrimmed": { "message": "Este navegador ya no conserva el texto de este clip. Abre el memo para leerlo." },
+  "historyClear": { "message": "Borrar clips guardados" },
+  "historyClearTitle": { "message": "¿Borrar todos los clips guardados?" },
+  "historyClearDescription": { "message": "La lista se elimina de este navegador y no se puede deshacer. Tus memos siguen en Memos." },
+  "historyClearFailed": { "message": "No se pudieron borrar los clips guardados. Inténtalo de nuevo." },
   "optionsClipTemplate": {
     "message": "Plantilla de clip"
   },
@@ -399,11 +403,17 @@
   "optionsChangeConnection": {
     "message": "Cambiar conexión"
   },
+  "optionsKeepConnection": {
+    "message": "Mantener la conexión actual"
+  },
   "optionsDisconnect": {
     "message": "Desconectar"
   },
-  "optionsDisconnectConfirm": {
-    "message": "¿Desconectar este navegador de Memos? Esto no revoca un token directo en el servidor Memos."
+  "optionsDisconnectTitle": {
+    "message": "¿Desconectar este navegador de Memos?"
+  },
+  "optionsDisconnectBody": {
+    "message": "Esto no revoca un token directo en el servidor Memos."
   },
   "optionsConnectedToHost": {
     "message": "Conectado · guardando en $HOST$",

@@ -136,6 +136,10 @@
   "historyEmptyDescription": { "message": "Save a web page with the clipper and it will appear here." },
   "historyNoResults": { "message": "No saved clips match your search." },
   "historyTextTrimmed": { "message": "This browser no longer keeps the text of this clip. Open the memo to read it." },
+  "historyClear": { "message": "Clear saved clips" },
+  "historyClearTitle": { "message": "Clear all saved clips?" },
+  "historyClearDescription": { "message": "This removes the list from this browser and can't be undone. Your memos stay in Memos." },
+  "historyClearFailed": { "message": "Couldn't clear saved clips. Try again." },
 
   "optionsClipTemplate": { "message": "Clip template" },
   "optionsTemplateLocked": { "message": "Connect a supported Memos instance first; then you can configure how clips are formatted." },
@@ -201,8 +205,10 @@
   "optionsTokenSaved": { "message": "Access token saved in this browser." },
   "optionsCheckConnection": { "message": "Check connection" },
   "optionsChangeConnection": { "message": "Change connection" },
+  "optionsKeepConnection": { "message": "Keep current connection" },
   "optionsDisconnect": { "message": "Disconnect" },
-  "optionsDisconnectConfirm": { "message": "Disconnect this browser from Memos? This does not revoke a direct token on the Memos server." },
+  "optionsDisconnectTitle": { "message": "Disconnect this browser from Memos?" },
+  "optionsDisconnectBody": { "message": "This does not revoke a direct token on the Memos server." },
   "optionsConnectedToHost": {
     "message": "Connected · clipping to $HOST$",
     "description": "Connection status followed by the destination host name.",

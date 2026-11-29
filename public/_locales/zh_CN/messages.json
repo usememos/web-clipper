@@ -254,6 +254,10 @@
   "historyEmptyDescription": { "message": "用扩展保存一个网页后，它会出现在这里。" },
   "historyNoResults": { "message": "没有符合搜索条件的保存记录。" },
   "historyTextTrimmed": { "message": "这个浏览器不再保留这条记录的正文。打开 Memo 即可查看。" },
+  "historyClear": { "message": "清除保存历史" },
+  "historyClearTitle": { "message": "清除全部保存历史？" },
+  "historyClearDescription": { "message": "列表会从这个浏览器中删除，且无法撤销。Memos 中的 Memo 不受影响。" },
+  "historyClearFailed": { "message": "无法清除保存历史，请重试。" },
   "optionsClipTemplate": {
     "message": "剪藏模板"
   },
@@ -400,11 +404,17 @@
   "optionsChangeConnection": {
     "message": "更改连接"
   },
+  "optionsKeepConnection": {
+    "message": "保留当前连接"
+  },
   "optionsDisconnect": {
     "message": "断开连接"
   },
-  "optionsDisconnectConfirm": {
-    "message": "要断开此浏览器与 Memos 的连接吗？这不会撤销 Memos 服务器上的直连令牌。"
+  "optionsDisconnectTitle": {
+    "message": "要断开此浏览器与 Memos 的连接吗？"
+  },
+  "optionsDisconnectBody": {
+    "message": "这不会撤销 Memos 服务器上的直连令牌。"
   },
   "optionsConnectedToHost": {
     "message": "已连接 · 剪藏到 $HOST$",

@@ -65,24 +65,42 @@ export function ErrorNotice({
   kind,
   source,
   version,
+  fixes,
+  action,
   className,
 }: {
   kind: SaveErrorKind;
   source?: ConnectionSource | null;
   version?: string | null;
+  /** The steps to show instead of the general ones, where the place the notice sits makes some of them moot. */
+  fixes?: readonly string[];
+  /** The fix as a control, when there is one to offer beside the words. */
+  action?: ReactNode;
   className?: string;
 }) {
   const detail = describeSaveError(kind, source);
+  const steps = fixes ?? detail.howToFix;
   // An instance that is too old needs an upgrade, not a repair: a warning, still announced at once.
   return (
-    <InlineStatus className={className} tone={kind === "unsupported-version" ? "warning" : "danger"} role="alert" title={detail.title}>
+    <InlineStatus
+      className={className}
+      tone={kind === "unsupported-version" ? "warning" : "danger"}
+      role="alert"
+      title={detail.title}
+      action={action}
+    >
       {kind === "unsupported-version" && version ? <p className="break-words">{t("errorUnsupportedRunningVersion", version)}</p> : null}
       <p>{detail.why}</p>
-      <ul className="list-disc ps-4">
-        {detail.howToFix.map((step) => (
-          <li key={step}>{step}</li>
-        ))}
-      </ul>
+      {/* One fix is a sentence; a list is for several. */}
+      {steps.length > 1 ? (
+        <ul className="list-disc ps-4">
+          {steps.map((step) => (
+            <li key={step}>{step}</li>
+          ))}
+        </ul>
+      ) : (
+        <p>{steps[0]}</p>
+      )}
       {detail.learnMore ? (
         <Link href={detail.learnMore.url} external>
           {detail.learnMore.label}

@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import type { InstanceError } from "@/lib/errors";
 import {
+  completeInstanceUrl,
   createAttachment,
   createMemo,
   getCurrentUser,
@@ -376,6 +377,25 @@ describe("memoWebUrl", () => {
   });
   it("falls back to the id parsed from name", () => {
     expect(memoWebUrl("https://m.com", { name: "memos/42" })).toBe("https://m.com/memos/42");
+  });
+});
+
+describe("completeInstanceUrl", () => {
+  it("gives a bare host https, and this machine http", () => {
+    expect(completeInstanceUrl(" memos.example.com ")).toBe("https://memos.example.com");
+    expect(completeInstanceUrl("memos.example.com:5230/notes")).toBe("https://memos.example.com:5230/notes");
+    expect(completeInstanceUrl("localhost:5230")).toBe("http://localhost:5230");
+    expect(completeInstanceUrl("127.0.0.1:5230")).toBe("http://127.0.0.1:5230");
+    expect(completeInstanceUrl("[::1]:5230")).toBe("http://[::1]:5230");
+    // A host that only starts like this machine is still a remote host.
+    expect(completeInstanceUrl("localhost.example.com")).toBe("https://localhost.example.com");
+  });
+
+  it("leaves a typed scheme and an empty value alone", () => {
+    expect(completeInstanceUrl("http://memos.lan")).toBe("http://memos.lan");
+    expect(completeInstanceUrl("HTTPS://memos.example.com")).toBe("HTTPS://memos.example.com");
+    expect(completeInstanceUrl("ftp://memos.example.com")).toBe("ftp://memos.example.com");
+    expect(completeInstanceUrl("   ")).toBe("");
   });
 });
 

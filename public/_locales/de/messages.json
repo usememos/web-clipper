@@ -251,6 +251,12 @@
   "historyEmptyDescription": { "message": "Speichern Sie eine Webseite mit dem Clipper. Sie erscheint dann hier." },
   "historyNoResults": { "message": "Keine gespeicherten Clips entsprechen Ihrer Suche." },
   "historyTextTrimmed": { "message": "Dieser Browser bewahrt den Text dieses Clips nicht mehr auf. Öffnen Sie das Memo, um ihn zu lesen." },
+  "historyClear": { "message": "Gespeicherte Clips löschen" },
+  "historyClearTitle": { "message": "Alle gespeicherten Clips löschen?" },
+  "historyClearDescription": {
+    "message": "Die Liste wird aus diesem Browser entfernt. Das lässt sich nicht rückgängig machen. Ihre Memos bleiben in Memos erhalten."
+  },
+  "historyClearFailed": { "message": "Die gespeicherten Clips konnten nicht gelöscht werden. Versuchen Sie es erneut." },
   "optionsClipTemplate": {
     "message": "Clipvorlage"
   },
@@ -399,11 +405,17 @@
   "optionsChangeConnection": {
     "message": "Verbindung ändern"
   },
+  "optionsKeepConnection": {
+    "message": "Aktuelle Verbindung behalten"
+  },
   "optionsDisconnect": {
     "message": "Verbindung trennen"
   },
-  "optionsDisconnectConfirm": {
-    "message": "Browser von Memos trennen? Dies widerruft kein direktes Token auf dem Server Memos."
+  "optionsDisconnectTitle": {
+    "message": "Browser von Memos trennen?"
+  },
+  "optionsDisconnectBody": {
+    "message": "Dies widerruft kein direktes Token auf dem Server Memos."
   },
   "optionsConnectedToHost": {
     "message": "Verbunden · Clipping zu $HOST$",

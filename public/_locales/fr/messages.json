@@ -251,6 +251,12 @@
   "historyEmptyDescription": { "message": "Enregistrez une page web avec le clipper pour la voir apparaître ici." },
   "historyNoResults": { "message": "Aucun extrait enregistré ne correspond à votre recherche." },
   "historyTextTrimmed": { "message": "Ce navigateur ne conserve plus le texte de cet extrait. Ouvrez le mémo pour le lire." },
+  "historyClear": { "message": "Effacer les extraits enregistrés" },
+  "historyClearTitle": { "message": "Effacer tous les extraits enregistrés ?" },
+  "historyClearDescription": {
+    "message": "La liste est supprimée de ce navigateur et cette action est irréversible. Vos mémos restent dans Memos."
+  },
+  "historyClearFailed": { "message": "Impossible d'effacer les extraits enregistrés. Réessayez." },
   "optionsClipTemplate": {
     "message": "Modèle de clip"
   },
@@ -399,11 +405,17 @@
   "optionsChangeConnection": {
     "message": "Modifier la connexion"
   },
+  "optionsKeepConnection": {
+    "message": "Conserver la connexion actuelle"
+  },
   "optionsDisconnect": {
     "message": "Se déconnecter"
   },
-  "optionsDisconnectConfirm": {
-    "message": "Déconnecter ce navigateur de Memos ? Cette action ne révoque pas le jeton d'accès direct sur le serveur Memos."
+  "optionsDisconnectTitle": {
+    "message": "Déconnecter ce navigateur de Memos ?"
+  },
+  "optionsDisconnectBody": {
+    "message": "Cette action ne révoque pas le jeton d'accès direct sur le serveur Memos."
   },
   "optionsConnectedToHost": {
     "message": "Connecté · enregistrement dans $HOST$",

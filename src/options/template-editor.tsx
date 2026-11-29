@@ -79,7 +79,7 @@ function HighlightedTemplate({ text }: { text: string }) {
  * the layers can never drift.
  */
 const EDITOR_TEXT = "text-fact px-3 py-2";
-function TemplateInput({ value, onChange }: { value: string; onChange: (next: string) => void }) {
+function TemplateInput({ value, onChange, onSubmit }: { value: string; onChange: (next: string) => void; onSubmit: () => void }) {
   return (
     // The wrapper paints the field's surface; the textarea stays transparent so the layer shows.
     <div className="relative rounded-mu-md bg-mu-surface">
@@ -92,6 +92,13 @@ function TemplateInput({ value, onChange }: { value: string; onChange: (next: st
         className={`relative field-sizing-content bg-transparent min-h-24 resize-none break-words text-transparent caret-mu-text selection:bg-(--mu-selection) selection:text-transparent ${EDITOR_TEXT}`}
         value={value}
         onChange={(event) => onChange(event.target.value)}
+        // The same save shortcut as the popup's memo editor.
+        onKeyDown={(event) => {
+          if (event.key !== "Enter" || !(event.metaKey || event.ctrlKey) || event.nativeEvent.isComposing) return;
+          event.preventDefault();
+          onSubmit();
+        }}
+        aria-keyshortcuts="Meta+Enter Control+Enter"
         spellCheck={false}
       />
     </div>
@@ -236,6 +243,8 @@ export function TemplateEditor({
           <Button
             variant="ghost"
             size="sm"
+            // Pulled out by the button's padding, so its label ends on the editor's edge.
+            className="-me-2"
             onClick={() => {
               setDraft(DEFAULT_TEMPLATE);
               setSaved(false);
@@ -253,51 +262,14 @@ export function TemplateEditor({
             setSaved(false);
             setSaveFailed(false);
           }}
+          onSubmit={() => {
+            if (dirty && !busy) void save();
+          }}
         />
         <p className="mu-caption mt-2 text-mu-text-secondary">{t("templateHelp")}</p>
       </div>
 
-      <div>
-        <SectionLabel>{t("templatePlaceholderReference")}</SectionLabel>
-        <Table.Root size="sm" className="mt-2 table-fixed" aria-label={t("templatePlaceholderReference")}>
-          <Table.Header>
-            <Table.Row>
-              {(
-                [
-                  [t("templateColumnPlaceholder"), "w-[30%]"],
-                  [t("templateColumnAdds"), "w-[40%]"],
-                  [t("templateColumnSource"), "w-[30%]"],
-                ] as const
-              ).map(([label, width]) => (
-                <Table.Head key={label} className={width}>
-                  {label}
-                </Table.Head>
-              ))}
-            </Table.Row>
-          </Table.Header>
-          <Table.Body>
-            {TEMPLATE_VAR_NAMES.map((name) => {
-              const meta = localizedPlaceholderMeta[name];
-              return (
-                <Table.Row key={name}>
-                  <Table.Cell className="align-top">
-                    {/* The same mark as in the editor above: the token reads as the mark it leaves in the template. */}
-                    <code className={`text-fact inline-block px-1 ${TOKEN_MARK}`}>{`{{${name}}}`}</code>
-                  </Table.Cell>
-                  <Table.Cell className="align-top">
-                    <span className="block">{meta.meaning}</span>
-                    <span className="block text-mu-text-secondary">{t("templateExample", meta.example ?? localizedPreviewVars[name])}</span>
-                  </Table.Cell>
-                  <Table.Cell muted className="align-top">
-                    {meta.source}
-                  </Table.Cell>
-                </Table.Row>
-              );
-            })}
-          </Table.Body>
-        </Table.Root>
-      </div>
-
+      {/* The preview sits under the editor, and Save under both, so an edit, its result and the action fit one screen. */}
       <div>
         <SectionLabel>{t("templatePreviewSection")}</SectionLabel>
         <div className="mt-2 rounded-mu-xl border bg-mu-surface p-4">
@@ -348,11 +320,48 @@ export function TemplateEditor({
           {t("templateExternalUpdate")}
         </InlineStatus>
       ) : null}
-      {saveFailed || storageError ? (
-        <p role="alert" className="mu-body text-mu-danger">
-          {saveFailed ? t("templateSaveError") : storageError}
-        </p>
-      ) : null}
+      {saveFailed || storageError ? <InlineStatus tone="danger">{saveFailed ? t("templateSaveError") : storageError}</InlineStatus> : null}
+      {/* Reference material comes last: it is looked up, not read on the way to saving. */}
+      <div>
+        <SectionLabel>{t("templatePlaceholderReference")}</SectionLabel>
+        <Table.Root size="sm" className="mt-2 table-fixed" aria-label={t("templatePlaceholderReference")}>
+          <Table.Header>
+            <Table.Row>
+              {(
+                [
+                  [t("templateColumnPlaceholder"), "w-[30%]"],
+                  [t("templateColumnAdds"), "w-[40%]"],
+                  [t("templateColumnSource"), "w-[30%]"],
+                ] as const
+              ).map(([label, width]) => (
+                <Table.Head key={label} className={width}>
+                  {label}
+                </Table.Head>
+              ))}
+            </Table.Row>
+          </Table.Header>
+          <Table.Body>
+            {TEMPLATE_VAR_NAMES.map((name) => {
+              const meta = localizedPlaceholderMeta[name];
+              return (
+                <Table.Row key={name}>
+                  <Table.Cell className="align-top">
+                    {/* The same mark as in the editor above: the token reads as the mark it leaves in the template. */}
+                    <code className={`text-fact inline-block px-1 ${TOKEN_MARK}`}>{`{{${name}}}`}</code>
+                  </Table.Cell>
+                  <Table.Cell className="align-top">
+                    <span className="block">{meta.meaning}</span>
+                    <span className="block text-mu-text-secondary">{t("templateExample", meta.example ?? localizedPreviewVars[name])}</span>
+                  </Table.Cell>
+                  <Table.Cell muted className="align-top">
+                    {meta.source}
+                  </Table.Cell>
+                </Table.Row>
+              );
+            })}
+          </Table.Body>
+        </Table.Root>
+      </div>
     </div>
   );
 }

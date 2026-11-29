@@ -136,6 +136,10 @@
   "historyEmptyDescription": { "message": "클리퍼로 웹페이지를 저장하면 여기에 표시됩니다." },
   "historyNoResults": { "message": "검색 조건과 일치하는 저장된 클립이 없습니다." },
   "historyTextTrimmed": { "message": "이 브라우저에는 이 클립의 본문이 더 이상 보관되지 않습니다. 메모를 열어 확인하세요." },
+  "historyClear": { "message": "저장된 클립 지우기" },
+  "historyClearTitle": { "message": "저장된 클립을 모두 지울까요?" },
+  "historyClearDescription": { "message": "이 브라우저에서 목록이 삭제되며 되돌릴 수 없습니다. Memos의 메모는 그대로 남습니다." },
+  "historyClearFailed": { "message": "저장된 클립을 지우지 못했습니다. 다시 시도하세요." },
 
   "optionsClipTemplate": { "message": "클립 템플릿" },
   "optionsTemplateLocked": { "message": "먼저 지원되는 Memos 인스턴스를 연결하면 클립 형식을 설정할 수 있습니다." },
@@ -201,9 +205,13 @@
   "optionsTokenSaved": { "message": "액세스 토큰이 이 브라우저에 저장되었습니다." },
   "optionsCheckConnection": { "message": "연결 확인" },
   "optionsChangeConnection": { "message": "연결 변경" },
+  "optionsKeepConnection": { "message": "현재 연결 유지" },
   "optionsDisconnect": { "message": "연결 해제" },
-  "optionsDisconnectConfirm": {
-    "message": "이 브라우저와 Memos의 연결을 해제하시겠습니까? Memos 서버의 직접 연결 토큰은 폐기되지 않습니다."
+  "optionsDisconnectTitle": {
+    "message": "이 브라우저와 Memos의 연결을 해제하시겠습니까?"
+  },
+  "optionsDisconnectBody": {
+    "message": "Memos 서버의 직접 연결 토큰은 폐기되지 않습니다."
   },
   "optionsConnectedToHost": {
     "message": "연결됨 · $HOST$에 저장",

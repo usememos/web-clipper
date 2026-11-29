@@ -254,6 +254,10 @@
   "historyEmptyDescription": { "message": "Webページをクリッパーで保存すると、ここに表示されます。" },
   "historyNoResults": { "message": "検索に一致する保存履歴はありません。" },
   "historyTextTrimmed": { "message": "この保存の本文は、このブラウザーにはもう残っていません。Memoを開くと読めます。" },
+  "historyClear": { "message": "保存履歴を消去" },
+  "historyClearTitle": { "message": "保存履歴をすべて消去しますか？" },
+  "historyClearDescription": { "message": "このブラウザーから一覧が削除され、元に戻せません。Memosに保存したメモは残ります。" },
+  "historyClearFailed": { "message": "保存履歴を消去できませんでした。もう一度お試しください。" },
   "optionsClipTemplate": {
     "message": "クリップテンプレート"
   },
@@ -402,11 +406,17 @@
   "optionsChangeConnection": {
     "message": "接続を変更"
   },
+  "optionsKeepConnection": {
+    "message": "現在の接続を維持"
+  },
   "optionsDisconnect": {
     "message": "切断"
   },
-  "optionsDisconnectConfirm": {
-    "message": "このブラウザーを Memos から切断しますか？Memos サーバー上の直接接続トークンは失効しません。"
+  "optionsDisconnectTitle": {
+    "message": "このブラウザーを Memos から切断しますか？"
+  },
+  "optionsDisconnectBody": {
+    "message": "Memos サーバー上の直接接続トークンは失効しません。"
   },
   "optionsConnectedToHost": {
     "message": "接続済み · $HOST$ にクリップ",

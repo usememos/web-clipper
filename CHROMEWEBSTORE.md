@@ -82,6 +82,32 @@ Checked against the code on 2026-11-28. There is no analytics, telemetry, advert
 | Web history | Only the pages the user saves | Yes, when the user saves | The address and title of a saved page become part of the memo on the user's own Memos server and of the saved-clips history in this browser profile. The extension does not record other browsing. |
 | Health, financial, personal communications, location, user activity | No | No | Not read or stored, unless they are part of a page the user chooses to save, which is covered under website content. |
 
+### Dashboard answers to file
+
+Proposed answers for the dashboard's privacy practices tab, replacing the current "does not collect or use your data". Field names are from memory, because the dashboard could not be opened on 2026-11-28; match them to what the form shows.
+
+Google's [user data FAQ](https://developer.chrome.com/docs/webstore/program-policies/user-data-faq) counts collecting, transmitting, using, and sharing as handling, names login functionality and clipping page content as examples, and requires disclosure even for data that only stays on the device.
+
+| Data type | Tick? | Reason |
+| --- | --- | --- |
+| Personally identifiable information | Yes | The name and picture of the connected account are shown in the popup and settings and kept in the browser. This is the one judgement call: nothing is sent anywhere by the clipper, but a name is on Google's list and it is stored. |
+| Health information | No | |
+| Financial and payment information | No | |
+| Authentication information | Yes | The Memos access token, or the usememos.com sign-in session. |
+| Personal communications | No | |
+| Location | No | |
+| Web history | Yes | The address and title of each page the user saves, sent to their Memos server and kept in the saved-clips history. Nothing else about browsing is recorded. |
+| User activity | No | |
+| Website content | Yes | The selection, page content, and images the user saves. |
+
+**Certifications:** keep all three ticked. They remain true.
+
+**Remote code:** No.
+
+**Privacy policy URL:** unchanged, once the page carries the section drafted in [docs/PRIVACY_POLICY_DRAFT.md](docs/PRIVACY_POLICY_DRAFT.md).
+
+The Firefox package needs no change: its three declared types cover what the clipper sends outside the browser, which is what Mozilla asks for.
+
 ### Data use certification
 
 - Data is not sold to third parties.
@@ -92,7 +118,7 @@ Checked against the code on 2026-11-28. There is no analytics, telemetry, advert
 
 **Privacy policy URL:** https://usememos.com/privacy (live on 2026-11-28; the page says it was last updated August 2, 2026)
 
-The policy covers self-hosted Memos and the usememos.com website. It does not mention the web clipper. See [Known issues](#known-issues).
+The policy covers self-hosted Memos and the usememos.com website. It does not mention the web clipper or the usememos.com account. A section to add, and the existing sentences it conflicts with, are drafted in [docs/PRIVACY_POLICY_DRAFT.md](docs/PRIVACY_POLICY_DRAFT.md). See [Known issues](#known-issues).
 
 ## Distribution
 
@@ -135,8 +161,8 @@ The unreleased changes keep the same permissions and host permissions, so the in
 
 ### Known issues
 
-- **Chrome data disclosure differs from Firefox and from the code.** Chrome's listing says no data is collected or used. The Firefox package declares authentication information, browsing activity, and website content, and the table above shows the extension handling all three. With a usememos.com connection, the sign-in session and the stored Memos access token pass through the usememos.com account service, which Clerk runs for the publisher. Review the Chrome disclosure against that before the next submission; a disclosure that does not match the code is a common rejection reason.
-- **The privacy policy does not cover the clipper.** It states that Memos has no hosted account service and that usememos.com needs no account, while the clipper offers sign-in with a usememos.com account that stores the user's Memos address and access token, on a service run by Clerk. The policy needs a section for the clipper, or the listing needs its own policy page, consistent with the disclosure above.
+- **Chrome data disclosure says no data is handled.** The project receives no clip content, but Google's disclosure covers what the extension handles, including data kept only on the device, and its FAQ names login and clipping page content as examples. The clipper does both. The Firefox package already declares authentication information, browsing activity, and website content. File the answers under [Dashboard answers to file](#dashboard-answers-to-file) before the next submission; Google treats a mismatch between the disclosure, the policy, and the extension's behavior as a policy violation.
+- **The privacy policy does not cover the clipper or the account.** It opens with "Memos has no hosted account service", while usememos.com offers an optional account, provided through Clerk, that stores the user's sign-in details and one Memos address and access token, and the clipper signs in to it. The page needs the drafted section and four reworded sentences before the disclosure above is filed.
 - **Broad host access.** `https://*/*` and `http://*/*` produce the "read and change all your data on all websites" install warning and draw closer review. The justification is that both the Memos address and image hosts are arbitrary. `http://*/*` could become an optional permission requested for the one Memos address the user enters; that needs a tested migration for existing HTTP connections.
 - **Sign-in needed for the core feature.** Saving needs a Memos server and either a usememos.com sign-in or an access token. Reviewers need test access to exercise a save.
 

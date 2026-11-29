@@ -244,6 +244,7 @@
   "historyEmptyTitle": { "message": "Noch keine gespeicherten Clips" },
   "historyEmptyDescription": { "message": "Speichern Sie eine Webseite mit dem Clipper. Sie erscheint dann hier." },
   "historyNoResults": { "message": "Keine gespeicherten Clips entsprechen Ihrer Suche." },
+  "historyTextTrimmed": { "message": "Dieser Browser bewahrt den Text dieses Clips nicht mehr auf. Öffnen Sie das Memo, um ihn zu lesen." },
   "optionsClipTemplate": {
     "message": "Clipvorlage"
   },

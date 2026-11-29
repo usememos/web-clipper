@@ -247,6 +247,7 @@
   "historyEmptyTitle": { "message": "保存履歴はまだありません" },
   "historyEmptyDescription": { "message": "Webページをクリッパーで保存すると、ここに表示されます。" },
   "historyNoResults": { "message": "検索に一致する保存履歴はありません。" },
+  "historyTextTrimmed": { "message": "この保存の本文は、このブラウザーにはもう残っていません。Memoを開くと読めます。" },
   "optionsClipTemplate": {
     "message": "クリップテンプレート"
   },

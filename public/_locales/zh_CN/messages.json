@@ -247,6 +247,7 @@
   "historyEmptyTitle": { "message": "还没有保存记录" },
   "historyEmptyDescription": { "message": "用扩展保存一个网页后，它会出现在这里。" },
   "historyNoResults": { "message": "没有符合搜索条件的保存记录。" },
+  "historyTextTrimmed": { "message": "这个浏览器不再保留这条记录的正文。打开 Memo 即可查看。" },
   "optionsClipTemplate": {
     "message": "剪藏模板"
   },

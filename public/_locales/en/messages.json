@@ -133,6 +133,7 @@
   "historyEmptyTitle": { "message": "No saved clips yet" },
   "historyEmptyDescription": { "message": "Save a web page with the clipper and it will appear here." },
   "historyNoResults": { "message": "No saved clips match your search." },
+  "historyTextTrimmed": { "message": "This browser no longer keeps the text of this clip. Open the memo to read it." },
 
   "optionsClipTemplate": { "message": "Clip template" },
   "optionsTemplateLocked": { "message": "Connect a supported Memos instance first; then you can configure how clips are formatted." },

@@ -133,6 +133,7 @@
   "historyEmptyTitle": { "message": "아직 저장된 클립이 없습니다." },
   "historyEmptyDescription": { "message": "클리퍼로 웹페이지를 저장하면 여기에 표시됩니다." },
   "historyNoResults": { "message": "검색 조건과 일치하는 저장된 클립이 없습니다." },
+  "historyTextTrimmed": { "message": "이 브라우저에는 이 클립의 본문이 더 이상 보관되지 않습니다. 메모를 열어 확인하세요." },
 
   "optionsClipTemplate": { "message": "클립 템플릿" },
   "optionsTemplateLocked": { "message": "먼저 지원되는 Memos 인스턴스를 연결하면 클립 형식을 설정할 수 있습니다." },

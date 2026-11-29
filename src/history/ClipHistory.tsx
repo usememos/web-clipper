@@ -81,7 +81,7 @@ function ClipDetail({ record }: { record: ClipRecord }) {
 
         <div className="grid gap-6 pt-6 xl:grid-cols-[minmax(0,1fr)_17rem] xl:gap-8">
           <div className="min-w-0 space-y-6">
-            {record.selection ? (
+            {record.selection && !record.textTrimmed ? (
               <section>
                 <div className="mb-2 flex items-center justify-between gap-3">
                   <h3 className={SECTION_LABEL_CLASS}>{t("historySelection")}</h3>
@@ -97,9 +97,13 @@ function ClipDetail({ record }: { record: ClipRecord }) {
 
             <section>
               <h3 className={`mb-2 ${SECTION_LABEL_CLASS}`}>{t("historyMemoContent")}</h3>
-              <pre className="mu-body max-h-[28rem] overflow-auto whitespace-pre-wrap rounded-mu-md border bg-mu-well/15 px-4 py-3">
-                {record.memoContent}
-              </pre>
+              {record.textTrimmed ? (
+                <p className="mu-caption text-mu-text-secondary">{t("historyTextTrimmed")}</p>
+              ) : (
+                <pre className="mu-body max-h-[28rem] overflow-auto whitespace-pre-wrap rounded-mu-md border bg-mu-well/15 px-4 py-3">
+                  {record.memoContent}
+                </pre>
+              )}
             </section>
           </div>
 
@@ -254,7 +258,7 @@ export function ClipHistory() {
                       <span className="text-fact shrink-0 text-mu-text-secondary">{formatDateTime(record.savedAt, SHORT_TIMESTAMP)}</span>
                     </div>
                     <p className="mu-label truncate">{record.sourceTitle || record.sourceUrl}</p>
-                    <p className="mu-caption line-clamp-2 text-mu-text-secondary">{preview(record)}</p>
+                    {record.textTrimmed ? null : <p className="mu-caption line-clamp-2 text-mu-text-secondary">{preview(record)}</p>}
                   </button>
                 </div>
               );

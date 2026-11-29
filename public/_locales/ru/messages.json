@@ -158,6 +158,7 @@
   "historyEmptyTitle": { "message": "Пока нет сохранённых материалов" },
   "historyEmptyDescription": { "message": "Сохраните веб-страницу с помощью расширения, и она появится здесь." },
   "historyNoResults": { "message": "Сохранённых материалов, соответствующих запросу, не найдено." },
+  "historyTextTrimmed": { "message": "Текст этого материала больше не хранится в этом браузере. Откройте заметку, чтобы прочитать его." },
 
   "optionsClipTemplate": { "message": "Шаблон сохранения" },
   "optionsTemplateLocked": {

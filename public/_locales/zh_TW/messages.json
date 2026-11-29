@@ -247,6 +247,7 @@
   "historyEmptyTitle": { "message": "尚無儲存記錄" },
   "historyEmptyDescription": { "message": "使用擴充功能儲存網頁後，它會顯示在這裡。" },
   "historyNoResults": { "message": "沒有符合搜尋條件的儲存記錄。" },
+  "historyTextTrimmed": { "message": "這個瀏覽器不再保留這筆記錄的內文。開啟 Memo 即可查看。" },
   "optionsClipTemplate": {
     "message": "剪藏範本"
   },

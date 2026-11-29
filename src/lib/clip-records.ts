@@ -4,6 +4,13 @@ import { isSpaceName, isVisibility, type MemosCredentials, normalizeInstanceUrl,
 
 export const CLIP_RECORDS_KEY = "clipRecordsV1";
 
+/**
+ * Ceiling for the stored history. `storage.local` allows about 10 MB in total, shared with the
+ * OAuth session, the connection, and the save journal, and a write past the quota fails for all
+ * of them. Kept well under half so the history can never be what stops a sign-in or a save.
+ */
+export const CLIP_RECORDS_MAX_BYTES = 4 * 1024 * 1024;
+
 export type ClipSelection = {
   markdown: string;
   imageCount: number;
@@ -18,6 +25,11 @@ export type ClipRecord = {
   sourceTitle: string;
   selection?: ClipSelection;
   memoContent: string;
+  /**
+   * Set once this record's text was dropped to keep the history within its storage budget.
+   * `memoContent` and the selection's markdown are then empty; the memo itself is untouched.
+   */
+  textTrimmed?: true;
   visibility: Visibility;
   space?: string;
   /** The Space's title at save time; the resource name stays the identity. */
@@ -75,6 +87,7 @@ function isClipRecord(value: unknown): value is ClipRecord {
     typeof record.sourceUrl !== "string" ||
     typeof record.sourceTitle !== "string" ||
     typeof record.memoContent !== "string" ||
+    (record.textTrimmed !== undefined && record.textTrimmed !== true) ||
     !isVisibility(record.visibility) ||
     (record.space !== undefined && !isSpaceName(record.space)) ||
     (record.spaceTitle !== undefined && typeof record.spaceTitle !== "string") ||
@@ -103,6 +116,57 @@ async function readClipRecordStore(): Promise<ClipRecordStore> {
   return Object.fromEntries(
     Object.entries(raw as Record<string, unknown>).filter((entry): entry is [string, ClipRecord] => isClipRecord(entry[1])),
   );
+}
+
+const utf8 = new TextEncoder();
+
+/** Approximates what one entry costs in storage: its key and value as UTF-8 JSON. */
+function storedBytes(record: ClipRecord): number {
+  return utf8.encode(JSON.stringify(record)).length + utf8.encode(JSON.stringify(record.id)).length + 2;
+}
+
+function withoutText(record: ClipRecord): ClipRecord {
+  return {
+    ...record,
+    memoContent: "",
+    ...(record.selection ? { selection: { markdown: "", imageCount: record.selection.imageCount } } : {}),
+    textTrimmed: true,
+  };
+}
+
+/**
+ * Fits the history into `maxBytes`. The saved text is nearly all of a record's size, so the
+ * oldest records give up their text first and keep everything that still identifies the clip:
+ * title, source, destination, date, and the link to the memo. Whole records are removed, oldest
+ * first, only if those details alone no longer fit.
+ */
+export function fitClipRecords(records: ClipRecordStore, maxBytes = CLIP_RECORDS_MAX_BYTES): ClipRecordStore {
+  const sizes = new Map<string, number>();
+  let total = 0;
+  for (const record of Object.values(records)) {
+    const size = storedBytes(record);
+    sizes.set(record.id, size);
+    total += size;
+  }
+  if (total <= maxBytes) return records;
+
+  const fitted = { ...records };
+  const oldestFirst = Object.values(records).sort((left, right) => left.savedAt - right.savedAt);
+  for (const record of oldestFirst) {
+    if (total <= maxBytes) return fitted;
+    if (record.textTrimmed) continue;
+    const trimmed = withoutText(record);
+    const size = storedBytes(trimmed);
+    total -= (sizes.get(record.id) ?? 0) - size;
+    sizes.set(record.id, size);
+    fitted[record.id] = trimmed;
+  }
+  for (const record of oldestFirst) {
+    if (total <= maxBytes) break;
+    total -= sizes.get(record.id) ?? 0;
+    delete fitted[record.id];
+  }
+  return fitted;
 }
 
 /** User-visible history, newest first. Invalid/corrupt entries are ignored at the storage boundary. */
@@ -191,6 +255,6 @@ export async function recordSuccessfulClip(input: {
     const records = await readClipRecordStore();
     const previous = records[record.id];
     records[record.id] = previous ? { ...record, savedAt: previous.savedAt } : record;
-    await browser.storage.local.set({ [CLIP_RECORDS_KEY]: records });
+    await browser.storage.local.set({ [CLIP_RECORDS_KEY]: fitClipRecords(records) });
   });
 }

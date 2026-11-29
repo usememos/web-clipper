@@ -244,6 +244,7 @@
   "historyEmptyTitle": { "message": "Todavía no hay clips guardados" },
   "historyEmptyDescription": { "message": "Guarda una página web con el clipper y aparecerá aquí." },
   "historyNoResults": { "message": "Ningún clip guardado coincide con tu búsqueda." },
+  "historyTextTrimmed": { "message": "Este navegador ya no conserva el texto de este clip. Abre el memo para leerlo." },
   "optionsClipTemplate": {
     "message": "Plantilla de clip"
   },

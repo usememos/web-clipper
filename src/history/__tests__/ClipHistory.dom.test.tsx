@@ -55,4 +55,17 @@ describe("ClipHistory", () => {
     expect(await screen.findByRole("heading", { name: "Reference notes" })).toBeInTheDocument();
     expect(screen.getAllByText("A plain page save")).toHaveLength(2);
   });
+
+  it("says where to read a clip whose text is no longer kept in this browser", async () => {
+    browserMock.runtime.sendMessage.mockResolvedValue([
+      { ...records[0]!, selection: { markdown: "", imageCount: 2 }, memoContent: "", textTrimmed: true },
+    ]);
+    renderWithUser(<ClipHistory />);
+
+    expect(await screen.findByRole("heading", { name: "A practical guide to web clipping" })).toBeInTheDocument();
+    expect(screen.getByText("This browser no longer keeps the text of this clip. Open the memo to read it.")).toBeInTheDocument();
+    expect(screen.queryByText("Your selection")).not.toBeInTheDocument();
+    expect(screen.queryByText("Image-only selection")).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /open memo/i })).toHaveAttribute("href", "https://memos.example.com/m/42");
+  });
 });

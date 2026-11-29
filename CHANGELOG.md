@@ -7,11 +7,19 @@
 - Run nothing in a page until you open the clipper there or save from it. The right-click save now loads its in-page part into the tab you clicked, instead of every page carrying it, and websites can no longer detect that the clipper is installed. Right-click saves also keep their formatting, images, and in-page confirmation on tabs that were open before the clipper was installed or updated.
 - Save a relative link in a selection as its full address, so it still opens from the memo. This applies to selections saved from the popup and from the right-click menu.
 - Clear the saved-clips list from its page, after a confirmation. Your memos stay in Memos.
+- Move through the saved-clips list with the arrow keys, Home, and End.
 - Keep saved clips within a fixed share of the browser's extension storage, so a long history can never block sign-in or saving. When the history outgrows it, the oldest clips keep their title, source, date, and link to the memo, and give up the copy of their text kept in this browser.
 - Keep comments out of the check for a save whose response was lost on Memos 26.11.2 and later, where the memo list includes comments.
 - Verify the API contract against the published 26.11 OpenAPI snapshot.
 - Update the Memos Markdown editor to 26.11.7, which keeps text and the caret through Japanese and Korean input and keeps inline code when pasting a URL.
 - Name each visibility choice in the popup by who can see the memo, as Memos does: "Only me", "Space members", "Signed-in users", and "Everyone", under the heading "Who can see this?".
+- Save from the popup's editor with Ctrl+Enter or Cmd+Enter. The editor takes focus when the popup opens.
+- Make the popup taller, so the editor keeps several lines beside a save error.
+- Accept a Memos address typed without `https://`, such as `memos.example.com`, when connecting directly, and submit the form with Enter. A missing or invalid value is reported under its own field.
+- Show a failed direct connection with its fix as a button: check again, open the instance, or create a token.
+- Confirm a disconnect in a dialog, and offer "Keep current connection" when you change a working one.
+- Save the clip template with Ctrl+Enter or Cmd+Enter, and show its preview and Save button before the placeholder reference.
+- Show loading indicators only when a wait lasts longer than a moment, so a fast load never flashes one.
 - Update the shared Memos design system to 26.11.26, the refreshed interface of Memos 26.11: flat controls with fine edges in place of shadows and a warmer light theme.
 
 ## [0.6.1](https://github.com/usememos/web-clipper/compare/v0.6.0...v0.6.1) (2026-11-01)

@@ -1,3 +1,4 @@
+import { readdirSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   applyLocalePreference,
@@ -14,8 +15,10 @@ import {
   updateLocalePreference,
 } from "../i18n";
 
-afterEach(() => {
-  applyLocalePreference("browser");
+vi.mock("../locale-catalog", () => import("@/test/locale-catalog-mock"));
+
+afterEach(async () => {
+  await applyLocalePreference("browser");
   vi.unstubAllGlobals();
 });
 
@@ -114,22 +117,37 @@ describe("i18n", () => {
     expect(set).toHaveBeenNthCalledWith(2, { [LOCALE_PREFERENCE_KEY]: "ko" });
   });
 
-  it("selects the Russian one, few, and many plural forms", () => {
-    applyLocalePreference("ru");
+  it("lists exactly the languages that have a catalog", () => {
+    const directories = readdirSync(new URL("../../../public/_locales", import.meta.url)).filter((name) => !name.startsWith("."));
+    expect([...SUPPORTED_LOCALES].sort()).toEqual(directories.sort());
+    expect(SUPPORTED_LOCALES[0]).toBe("en");
+  });
+
+  it("keeps the latest choice when languages are switched faster than their catalogs load", async () => {
+    const russian = applyLocalePreference("ru");
+    const korean = applyLocalePreference("ko");
+    await Promise.all([russian, korean]);
+
+    expect(getLocalePreference()).toBe("ko");
+    expect(t("commonOpenSettings")).toBe("설정 열기");
+  });
+
+  it("selects the Russian one, few, and many plural forms", async () => {
+    await applyLocalePreference("ru");
 
     expect(tp("historyCount", 1)).toBe("1 сохранённый материал");
     expect(tp("historyCount", 2)).toBe("2 сохранённых материала");
     expect(tp("historyCount", 5)).toBe("5 сохранённых материалов");
   });
 
-  it("formats dates using a manually selected locale", () => {
+  it("formats dates using a manually selected locale", async () => {
     const value = Date.UTC(2026, 6, 26, 14, 5);
     const options = { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" } satisfies Intl.DateTimeFormatOptions;
 
-    applyLocalePreference("ru");
+    await applyLocalePreference("ru");
     expect(formatDateTime(value, options)).toBe(new Intl.DateTimeFormat("ru", options).format(value));
 
-    applyLocalePreference("ko");
+    await applyLocalePreference("ko");
     expect(formatDateTime(value, options)).toBe(new Intl.DateTimeFormat("ko", options).format(value));
   });
 });

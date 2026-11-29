@@ -12,6 +12,9 @@ vi.mock("webextension-polyfill", async () => {
   return { default: browserMock };
 });
 
+// A language picked in settings is fetched from the packaged `_locales/`; tests read the source files.
+vi.mock("@/lib/locale-catalog", () => import("./locale-catalog-mock"));
+
 // jsdom is missing a handful of browser APIs that @usememos/ui (Base UI) / next-themes
 // touch on render. Stub them so component trees mount cleanly.
 beforeEach(() => {

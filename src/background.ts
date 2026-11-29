@@ -231,9 +231,9 @@ function localizeBrowserUi(): Promise<void> {
 }
 browser.runtime.onInstalled.addListener(() => localizeBrowserUi());
 void localizeBrowserUi();
-browser.storage.onChanged.addListener((changes, areaName) => {
+browser.storage.onChanged.addListener(async (changes, areaName) => {
   if (areaName !== "local" || !changes[LOCALE_PREFERENCE_KEY]) return undefined;
-  applyLocalePreference(changes[LOCALE_PREFERENCE_KEY].newValue);
+  await applyLocalePreference(changes[LOCALE_PREFERENCE_KEY].newValue);
   return localizeBrowserUi();
 });
 

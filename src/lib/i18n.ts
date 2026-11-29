@@ -1,37 +1,19 @@
 import englishMessages from "../../public/_locales/en/messages.json" with { type: "json" };
+import { type Catalog, type CatalogEntry, loadLocaleCatalog } from "./locale-catalog";
 
 type EnglishCatalog = typeof englishMessages;
 export type MessageKey = keyof EnglishCatalog;
 type PluralKey = Extract<MessageKey, `${string}_other`>;
 export type PluralMessageKey = PluralKey extends `${infer Base}_other` ? Base : never;
 export type MessageSubstitutions = string | number | readonly (string | number)[];
-type CatalogEntry = { message: string; placeholders?: Record<string, { content: string }> };
-type Catalog = Record<string, CatalogEntry>;
 const sourceCatalog = englishMessages as unknown as Record<MessageKey, CatalogEntry>;
 
-const catalogModules = import.meta.glob("../../public/_locales/*/messages.json", {
-  eager: true,
-  import: "default",
-}) as Record<string, Catalog>;
-
-const catalogs = Object.fromEntries(
-  Object.entries(catalogModules).map(([path, catalog]) => {
-    const locale = /\/_locales\/([^/]+)\/messages\.json$/.exec(path)?.[1];
-    if (!locale) throw new Error(`Invalid locale catalog path: ${path}`);
-    return [locale, catalog];
-  }),
-) as Record<string, Catalog>;
-
-if (!catalogs.en) throw new Error("The English locale catalog is required.");
-
-export const SUPPORTED_LOCALES = Object.freeze(
-  Object.keys(catalogs).sort((left, right) => {
-    if (left === right) return 0;
-    if (left === "en") return -1;
-    if (right === "en") return 1;
-    return left.localeCompare(right);
-  }),
-);
+/**
+ * Every language with a catalog in `public/_locales/`, English first. Listed here rather than
+ * read from the bundle, because only English is bundled: the others are fetched when chosen.
+ * A test keeps this list equal to the directories.
+ */
+export const SUPPORTED_LOCALES = Object.freeze(["en", "de", "es", "fr", "ja", "ko", "ru", "zh_CN", "zh_TW"] as const);
 export type SupportedLocale = (typeof SUPPORTED_LOCALES)[number];
 export type LocalePreference = "browser" | SupportedLocale;
 export const LOCALE_PREFERENCE_KEY = "localePreferenceV1";
@@ -63,11 +45,31 @@ function localeAutonym(locale: string): string {
   }
 }
 
-export const LOCALE_AUTONYMS: Readonly<Record<string, string>> = Object.freeze(
+export const LOCALE_AUTONYMS = Object.freeze(
   Object.fromEntries(["browser", ...SUPPORTED_LOCALES].map((locale) => [locale, localeAutonym(locale)])),
-);
+) as Readonly<Record<LocalePreference, string>>;
 
 let localePreference: LocalePreference = "browser";
+/** Messages for a language picked in settings; null while the browser's own language is used. */
+let chosenCatalog: Catalog | null = null;
+let activation = 0;
+
+/**
+ * Switches the active language. The browser's language and English need nothing loaded and
+ * apply at once; any other language applies when its catalog arrives, unless a later switch
+ * has replaced it. A catalog that can't be read leaves that language's text in English.
+ */
+function activateLocale(preference: LocalePreference): Promise<void> | void {
+  const current = ++activation;
+  const apply = (catalog: Catalog | null) => {
+    if (current !== activation) return;
+    localePreference = preference;
+    chosenCatalog = catalog;
+  };
+  if (preference === "browser") return apply(null);
+  if (preference === "en") return apply(sourceCatalog);
+  return loadLocaleCatalog(preference).then(apply, () => apply({}));
+}
 
 type ExtensionI18n = {
   getMessage(messageName: string, substitutions?: string | string[]): string;
@@ -117,7 +119,7 @@ function fallbackMessage(key: MessageKey, substitutions: string[]): string {
 
 function getMessage(key: string, substitutions: string[]): string {
   if (localePreference !== "browser") {
-    return formatCatalogMessage(catalogs[localePreference]?.[key], substitutions, "");
+    return formatCatalogMessage(chosenCatalog?.[key], substitutions, "");
   }
   return extensionApis().i18n?.getMessage(key, substitutions) || "";
 }
@@ -128,24 +130,26 @@ function isLocalePreference(value: unknown): value is LocalePreference {
 
 /** Loads the user's language choice before an extension surface renders. */
 export async function initializeLocalePreference(): Promise<LocalePreference> {
+  let preference: LocalePreference = "browser";
   try {
     const stored = await extensionApis().storage?.get(LOCALE_PREFERENCE_KEY);
-    localePreference = isLocalePreference(stored?.[LOCALE_PREFERENCE_KEY]) ? stored[LOCALE_PREFERENCE_KEY] : "browser";
+    if (isLocalePreference(stored?.[LOCALE_PREFERENCE_KEY])) preference = stored[LOCALE_PREFERENCE_KEY];
   } catch {
-    localePreference = "browser";
+    // Unreadable storage leaves the browser's own language in place.
   }
+  await activateLocale(preference);
   return localePreference;
 }
 
 /** Applies a language immediately and persists it for other extension surfaces. */
 export async function updateLocalePreference(preference: LocalePreference): Promise<void> {
   await extensionApis().storage?.set({ [LOCALE_PREFERENCE_KEY]: preference });
-  localePreference = preference;
+  await activateLocale(preference);
 }
 
 /** Applies an already-validated preference received through storage.onChanged. */
-export function applyLocalePreference(value: unknown): LocalePreference {
-  localePreference = isLocalePreference(value) ? value : "browser";
+export async function applyLocalePreference(value: unknown): Promise<LocalePreference> {
+  await activateLocale(isLocalePreference(value) ? value : "browser");
   return localePreference;
 }
 

@@ -39,7 +39,7 @@ describe("AuthProvider recovery", () => {
     const { result, rerender } = renderHook(() => useAuth(), { wrapper });
 
     await waitFor(() => expect(result.current.error).toMatch(/couldn't refresh/i));
-    applyLocalePreference("es");
+    await applyLocalePreference("es");
     rerender();
 
     expect(result.current.error).toBe("La extensión no ha podido actualizar tu cuenta usememos.com.");

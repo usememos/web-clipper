@@ -379,9 +379,39 @@ describe("background — SAVE_MEMO message", () => {
     vi.unstubAllGlobals();
   });
 
+  it("fetches an http image over https, and never over http", async () => {
+    const fetchMock = vi.fn((url: unknown, _init?: unknown) => {
+      const u = String(url);
+      if (u === "https://cdn.example.com/x.png?w=200") {
+        return Promise.resolve(new Response(new Uint8Array([1, 2, 3]), { headers: { "content-type": "image/png" } }));
+      }
+      if (u.endsWith("/api/attachments")) return Promise.resolve(jsonResponse({ name: "attachments/9" }));
+      if (u.endsWith("/api/memos")) return Promise.resolve(jsonResponse({ name: "memos/7", uid: "xy" }));
+      if (u.startsWith("https://http-only.example.com/")) return Promise.reject(new TypeError("Failed to fetch"));
+      return Promise.resolve(new Response(null, { status: 404 }));
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await emitRuntime({
+      type: "SAVE_MEMO",
+      content: "hello",
+      visibility: "PRIVATE",
+      ...expected,
+      images: ["http://cdn.example.com/x.png?w=200", "http://http-only.example.com/y.png"],
+    });
+
+    // The host without HTTPS is reported, not retried over HTTP.
+    expect(result).toEqual({ ok: true, webUrl: "https://memos.example.com/memos/xy", failedImages: 1 });
+    const memoPost = fetchMock.mock.calls.find(([u]) => String(u).endsWith("/api/memos"));
+    expect(JSON.parse((memoPost![1] as { body: string }).body).attachments).toEqual([{ name: "attachments/9" }]);
+    expect(fetchMock.mock.calls.some(([url]) => String(url).startsWith("http:"))).toBe(false);
+    vi.unstubAllGlobals();
+  });
+
   it("does not fetch an image from a private or loopback address", async () => {
     const privateImage = "https://127.0.0.1/admin.png";
     const mappedLoopbackImage = "https://[::ffff:127.0.0.1]/admin.png";
+    const httpPrivateImage = "http://192.168.1.1/admin.png";
     const fetchMock = vi.fn((url: unknown) => {
       if (String(url).endsWith("/api/memos")) return Promise.resolve(jsonResponse({ name: "memos/7", uid: "xy" }));
       return Promise.resolve(new Response(null, { status: 404 }));
@@ -393,11 +423,11 @@ describe("background — SAVE_MEMO message", () => {
       content: "hello",
       visibility: "PRIVATE",
       ...expected,
-      images: [privateImage, mappedLoopbackImage],
+      images: [privateImage, mappedLoopbackImage, httpPrivateImage],
     });
 
-    expect(result).toEqual({ ok: true, webUrl: "https://memos.example.com/memos/xy", failedImages: 2 });
-    expect(fetchMock.mock.calls.some(([url]) => [privateImage, mappedLoopbackImage].includes(String(url)))).toBe(false);
+    expect(result).toEqual({ ok: true, webUrl: "https://memos.example.com/memos/xy", failedImages: 3 });
+    expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith("/admin.png"))).toBe(false);
     vi.unstubAllGlobals();
   });
 

@@ -272,6 +272,8 @@ function validImageSource(srcUrl: string): URL | null {
     return null;
   }
   if (url.protocol === "data:") return /^data:image\/[a-z0-9.+-]+[;,]/i.test(srcUrl) ? url : null;
+  // Images are never downloaded over HTTP, but the host often serves the same image over HTTPS.
+  if (url.protocol === "http:") url.protocol = "https:";
   if (url.protocol !== "https:" || url.username || url.password || blockedImageHostname(url.hostname)) return null;
   return url;
 }
